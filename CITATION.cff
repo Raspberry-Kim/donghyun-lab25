@@ -13,10 +13,11 @@ authors:
 license: MIT
 abstract: >-
   Donghyunret is a browser-based, noncommercial toy. The player first picks
-  one of six battlefields that were lost in history - Bonguisanseong
-  in Chuncheon (the Chunju fortress of the chronicles, 1253), Jinju fortress (1593), Chilcheollyang (1597), Namhansanseong
-  with Ssangnyeong (1637), the Gapgot crossing of Ganghwa island
-  (1637) and Pyongyang fortress (668) - and then one of six present-day weapons: the
+  one of six battlefields that were lost in history, in order of time -
+  Pyongyang fortress (668), Bonguisanseong in Chuncheon (the Chunju
+  fortress of the chronicles, 1253), Jinju fortress (1593),
+  Chilcheollyang (1597), Ganghwa island (the fall of Gapgot, 1637) and
+  Namhansanseong (1637) - and then one of six present-day weapons: the
   K9 self-propelled howitzer, the K2 tank, the destroyer ROKS Daeho Kim
   Jongseo, the LAH-1 light armed helicopter, the K239 Chunmoo multiple
   rocket launcher or the KSM-120 Bigyeok self-propelled mortar. Each weapon has its own
