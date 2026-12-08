@@ -402,7 +402,8 @@
       this.stroke([[x + 10, y0 + 93], [x + cw - 10, y0 + 93.6]], 0.4, 0.4);
       this.text(s.foe, mx, y0 + 102, 9, 'center', 0.9); this.fit(fmt(s.enemy) + s.unit, mx, y0 + 114, 13, tw, 'center');
       this.fit('아군 ' + fmt(s.ally) + s.unit, mx, y0 + 127, 8.5, tw, 'center', 0.85);
-      this.text('추천 전투장비', mx, y0 + 138, 7.5, 'center', 0.8); this.text(DS.WEAPONS[s.rec].short, mx, y0 + 147.4, 8.5, 'center', 0.9);
+      if (s.rec2 == null) this.fit('추천1 ' + DS.WEAPONS[s.rec].short, mx, y0 + 142.6, 8.5, tw, 'center', 0.9);
+      else { this.fit('추천1 ' + DS.WEAPONS[s.rec].short, mx, y0 + 138, 8.5, tw, 'center', 0.9); this.fit('추천2 ' + DS.WEAPONS[s.rec2].short, mx, y0 + 147.4, 8.5, tw, 'center', 0.9); }
       if (done && done[i]) { this.ring(x + cw - 12, y0 + 12, 7.6, 0.9, 0.85, i); this.text('승', x + cw - 12, y0 + 12.4, 9, 'center'); }
       this.text(String(i + 1), x + 8, y0 + 9, 9, 'center', 0.6);
     });
@@ -422,7 +423,7 @@
       BAR.forEach((b, k) => { this.text(b, rx, y + 26 + k * 8.4, 7, 'left', 0.8); for (let q = 0; q < 3; q++) { c.globalAlpha = q < w.bars[k] ? 0.8 : 0.16; c.fillStyle = DS.INK; c.fillRect((rx + 24 + q * 9) * S, (y + 23.8 + k * 8.4) * S, 7.6 * S, 4.2 * S); } c.globalAlpha = 1; });
       this.fit('X ' + w.main + ' · Z ' + w.sub, x + cw / 2, y + 61.4, 7.2, cw - 10, 'center', 0.9);
       this.fit('C ' + w.sel + (w.sp !== '—' ? ' · Shift ' + w.sp : ''), x + cw / 2, y + 70.4, 7.2, cw - 10, 'center', 0.9);
-      if (s.rec === i) { this.ring(x + cw - 13, y + 12, 8.4, 0.9, 0.85, i); this.text('추천', x + cw - 13, y + 12.4, 7, 'center'); }
+      if (s.rec === i || s.rec2 === i) { this.ring(x + cw - 15, y + 12, 11, 0.9, 0.85, i, 0.72); this.text(s.rec === i ? '추천1' : '추천2', x + cw - 15, y + 12.4, 7, 'center'); }
       if (off || bad) this.fit(off ? '지도 밖 바다에서 쏜다' : '섬 기슭에서 쏜다', rx + 24, y + 51, 7, 50, 'center', 0.95);
       this.text(String(i + 1), x + 8, y + 9, 9, 'center', 0.6);
     });
