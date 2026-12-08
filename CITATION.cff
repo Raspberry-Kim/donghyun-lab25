@@ -3,7 +3,7 @@ message: "If you use this software, please cite it using the metadata below."
 title: "Donghyunret (동현맅): a single-player pencil-sketch battle laboratory in which the player enters five lost historical Korean battlefields alone with a modern weapon, with the enemy scale, the seed and the paper colour set through the esoteric language Donghyun-lang"
 type: software
 doi: "10.5281/zenodo.24963484"
-version: "0.04"
+version: "0.05"
 date-released: "2026-12-08"
 authors:
   - family-names: Kim
@@ -36,8 +36,9 @@ abstract: >-
   conditions can be saved to three browser slots or to a .dhsave file.
   Troop numbers follow chronicles and reference works where available and
   are marked as game values otherwise; blast radii, firing intervals and
-  ammunition counts are game values. No image file is used: every wall,
-  tower, ship, weapon, explosion and the paper grain is drawn by code as
+  ammunition counts are game values. The only image file is the title on
+  the sortie screen, handwritten by the author; every wall, tower, ship,
+  weapon, explosion and the paper grain is drawn by code as
   wobbly graphite strokes, using the pencil engine of Donghyuns. Holding
   all five battlefields is celebrated with falling petals and a short
   fanfare synthesised in the browser from the trio melody of Elgar's Pomp

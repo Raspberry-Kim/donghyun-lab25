@@ -1,4 +1,4 @@
-# 동현맅 v0.04
+# 동현맅 v0.05
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24963484.svg)](https://doi.org/10.5281/zenodo.24963484)
 
@@ -6,7 +6,7 @@
 
 아군은 역사에 적힌 그대로 약하다. 성벽 위에서 활을 쏘고 진을 지키지만 그대로 두면 몇 분 안에 무너진다. 그 사이에서 내가 갖고 들어간 현대 무기가 적 대부분을 맡는다.
 
-모든 판을 묶는 DOI는 [`10.5281/zenodo.24963484`](https://doi.org/10.5281/zenodo.24963484)이다. 이번 판은 [v0.04 릴리스](https://github.com/Raspberry-Kim/donghyun-lab25/releases/tag/v0.04)이며 Zenodo 보관본은 [records/24963485](https://zenodo.org/records/24963485)(DOI `10.5281/zenodo.24963485`)이다.
+모든 판을 묶는 DOI는 [`10.5281/zenodo.24963484`](https://doi.org/10.5281/zenodo.24963484)이다. 이번 판은 [v0.05 릴리스](https://github.com/Raspberry-Kim/donghyun-lab25/releases/tag/v0.05)이다.
 
 ## 흐름
 
@@ -66,9 +66,9 @@ Enter 메뉴에서 브라우저 칸 3개나 `.dhsave` 파일로 저장한다. �
 ## 파일
 
 - `index.html` — 묶은 한 파일(글꼴 포함). `node build.cjs`로 `src/`에서 만든다.
-- `src/level.js` 전장 다섯과 무기 넷 · `src/game.js` 엔진(병사·폭발·성벽·무기·자동 조종) · `src/sketch.js` 연필 선과 종이 · `src/art.js` 그림 · `src/render.js` 화면 · `src/input.js` 입력 · `src/app.js` 출전·고르기·메뉴·저장 · `src/examples.js` 예제 · `src/donghyun.js` 동현랭 실행기 · `src/sfx.js` 효과음 · `src/petals.js` 꽃비.
+- `src/level.js` 전장 다섯과 무기 넷 · `src/game.js` 엔진(병사·폭발·성벽·무기·자동 조종) · `src/sketch.js` 연필 선과 종이 · `src/art.js` 그림 · `src/render.js` 화면 · `src/input.js` 입력 · `src/app.js` 출전·고르기·메뉴·저장 · `src/examples.js` 예제 · `src/donghyun.js` 동현랭 실행기 · `src/sfx.js` 효과음 · `src/petals.js` 꽃비 · `src/title.png` 출전 준비 화면의 자필 제목.
 - `qa/sim.cjs` — 화면 없이 엔진만 돌린다. `node qa/sim.cjs <전장 0-4> <무기 0-3> <규모> <틱> [1=가만히 둠]`.
-- `tools/subset-font.py` — 게임 화면 손글씨(Gaegu)에서 쓰는 글자만 추린다. `tools/make-rit.py` — 두 글꼴에 없는 ‘맅’ 한 글자를 같은 글꼴의 윤곽으로 맞춘다.
+- `tools/subset-font.py` — 게임 화면 손글씨(Gaegu)에서 쓰는 글자만 추린다. 게임 화면의 글을 고치면 다시 돌린다(빠진 글자가 있으면 `build.cjs`가 멈춘다). `tools/make-rit.py` — 두 글꼴에 없는 ‘맅’ 한 글자를 같은 글꼴의 윤곽으로 맞춘다.
 
 ## 한계
 
