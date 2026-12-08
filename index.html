@@ -233,7 +233,7 @@ table{border-collapse:collapse;width:100%;font-size:var(--text-sm)}
 th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
 th{background:var(--surface2);font-weight:700}
 #unit-table td,#unit-table th{white-space:nowrap;font-size:var(--text-xs)}
-#stage-table{min-width:880px}#weapon-table{min-width:720px}#stage-table th,#weapon-table th{white-space:nowrap}#stage-table td,#weapon-table td{word-break:keep-all}
+#stage-table{min-width:920px}#weapon-table{min-width:720px}#stage-table th,#weapon-table th{white-space:nowrap}#stage-table td,#weapon-table td{word-break:keep-all}#stage-table td:first-child b{white-space:nowrap}
 #unit-table td:not(:first-child){font-family:var(--mono)}
 .key-table td:first-child{white-space:nowrap;width:1%}
 /* 게임패드 안내: 조작 줄의 덧말과 키 표의 꼬리표 */
@@ -1724,7 +1724,7 @@ html{touch-action:manipulation}.stage-full,.board-stage,.touchpad,.dpad,.pad-key
     { key: 'gapgot', name: '강화도 갑곶', sub: '1637년 1월 22일 · 강화도 함락', foe: '청군', unit: '명', rec: 2, ww: 960, wh: 480, enemy: 30000, ally: 1000, allyGame: true, cap: 9000, strait: true, siege: 2.2,
       keepName: '강화유수부', hqName: '도르곤 본진', mix: [0.62, 0.26, 0.12],
       note: '청군이 통진 나루에서 홍이포를 쏘며 배와 뗏목으로 염하를 건넌다. 조선군의 조총은 화약이 젖어 불을 뿜지 않고, 장신의 전선들은 싸움을 피해 물러난다.',
-      hist: '중군 황선신이 진해루 아래에서 전사했다. 김경징과 장신은 달아났고 강화부성은 그날 함락되었다.' }
+      hist: '강화부성이 그날 함락되었다. 중군 황선신은 진해루 아래에서 전사했고 김경징과 장신은 달아났다.' }
   ];
 
   /* ───────── 도우미 ───────── */
@@ -3532,7 +3532,7 @@ $('.brand').onclick = e => { e.preventDefault(); document.querySelector('[data-t
 
 /* ---------- 규칙 탭의 표 ---------- */
 const gv = on => on ? ' <small>게임 값</small>' : '';
-$('#stage-table').innerHTML = '<thead><tr><th>전장</th><th>때</th><th>적</th><th>아군</th><th>지킬 곳</th><th>맞는 무기</th><th>전장의 모습</th><th>실제 역사에서는</th></tr></thead><tbody>' + DS.STAGES.map((st, i) => `<tr><td>${i + 1} <b>${st.name}</b></td><td>${st.sub}</td><td>${st.foe} ${fmt(st.enemy)}${st.unit}${gv(st.enemyGame)}</td><td>${fmt(st.ally)}${st.unit}${gv(st.allyGame)}</td><td>${st.keepName}</td><td>${DS.WEAPONS[st.rec].name}</td><td>${st.note}</td><td>${st.hist}</td></tr>`).join('') + '</tbody>';
+$('#stage-table').innerHTML = '<thead><tr><th>전장</th><th>때</th><th>적</th><th>아군</th><th>지킬 곳</th><th>맞는 무기</th><th>전장의 모습</th><th>실제 역사에서는</th></tr></thead><tbody>' + DS.STAGES.map((st, i) => `<tr><td>${i + 1}<br><b>${st.name}</b></td><td>${st.sub}</td><td>${st.foe} ${fmt(st.enemy)}${st.unit}${gv(st.enemyGame)}</td><td>${fmt(st.ally)}${st.unit}${gv(st.allyGame)}</td><td>${st.keepName}</td><td>${DS.WEAPONS[st.rec].name}</td><td>${st.note}</td><td>${st.hist}</td></tr>`).join('') + '</tbody>';
 $('#weapon-table').innerHTML = '<thead><tr><th>무기</th><th>X</th><th>Z</th><th>C</th><th>Shift</th><th>성격</th></tr></thead><tbody>' + DS.WEAPONS.map(w => `<tr><td><b>${w.name}</b><br><small>${w.en}</small></td><td>${w.main}</td><td>${w.sub}</td><td>${w.sel}</td><td>${w.sp}</td><td>${w.note}</td></tr>`).join('') + '</tbody>';
 const FOES = [
   ['pk9', 'K9 자주포', '155mm 곡사포를 조준점에 떨어뜨린다. 고폭탄은 좁고 세게, 확산탄은 넓게 터진다.'],

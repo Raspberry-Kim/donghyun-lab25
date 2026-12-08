@@ -224,7 +224,7 @@ table{border-collapse:collapse;width:100%;font-size:var(--text-sm)}
 th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
 th{background:var(--surface2);font-weight:700}
 #unit-table td,#unit-table th{white-space:nowrap;font-size:var(--text-xs)}
-#stage-table{min-width:880px}#weapon-table{min-width:720px}#stage-table th,#weapon-table th{white-space:nowrap}#stage-table td,#weapon-table td{word-break:keep-all}
+#stage-table{min-width:920px}#weapon-table{min-width:720px}#stage-table th,#weapon-table th{white-space:nowrap}#stage-table td,#weapon-table td{word-break:keep-all}#stage-table td:first-child b{white-space:nowrap}
 #unit-table td:not(:first-child){font-family:var(--mono)}
 .key-table td:first-child{white-space:nowrap;width:1%}
 /* 게임패드 안내: 조작 줄의 덧말과 키 표의 꼬리표 */
