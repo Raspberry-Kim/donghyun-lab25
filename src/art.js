@@ -404,7 +404,7 @@
   def('stone', 6, 6, p => { p.ell(0, 0, 1.6, 1.5, { tone: 0.3, w: 0.5 }); }, { boil: 1, grain: 0.3 });
   def('msl', 16, 6, p => { p.poly([[-6, -0.9], [4, -0.9], [6.6, 0], [4, 0.9], [-6, 0.9]], { tone: 0.1, w: 0.45 }); p.poly([[-6, -0.9], [-7, -2.2], [-4.6, -0.9]], { tone: 0.5, w: 0.3 }); p.poly([[-6, 0.9], [-7, 2.2], [-4.6, 0.9]], { tone: 0.5, w: 0.3 }); p.seg(1, -0.8, 1, 0.8, L0); }, { boil: 1, grain: 0.3 });
 
-  /* 싸움터를 열기 전에 미리 그려 둘 그림 */
+  /* 전장을 열기 전에 미리 그려 둘 그림 */
   DS.WARM = ['wall0', 'wall1', 'wall2', 'wall3', 'pal0', 'pal1', 'pal2', 'pal3', 'house', 'house3', 'burst', 'dust', 'puff', 'deb', 'stick', 'drop', 'splash', 'bodyEm', 'bodyEj', 'bodyEq', 'bodyA', 'shell', 'stone', 'msl'];
   DS.STAGEART = [['gate', 'tower', 'gwana', 'ger', 'gers', 'well', 'cat', 'catf'], ['gate', 'tower', 'chok', 'jin', 'mound', 'rock', 'gwi'], ['seki', 'atake', 'panok', 'flag', 'geobuk'], ['gate', 'tower', 'haeng', 'sueo', 'tentq'], ['gate', 'tower', 'gwana', 'tentq', 'gers', 'hongi', 'naru', 'narue', 'panok']];
   DS.WEAPONART = [['k9h', 'k9t'], ['k2h', 'k2t'], ['ddg'], ['lah', 'rotor']];

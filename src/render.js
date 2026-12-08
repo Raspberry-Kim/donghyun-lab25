@@ -40,8 +40,9 @@
   };
   R.warm = function () { DS.WARM.forEach(n => ART.get(n)); };
 
+  const fidx = (fi, n) => { const i = (fi | 0) % n; return i < 0 ? i + n : i; };      // 그림 번호가 음수여도(지도 왼쪽·위쪽 밖의 효과) 있는 장을 고른다
   R.spr = function (name, x, y, rot, sx, sy, fi, alpha) {
-    const s = ART.get(name), c = this.c, f = s.frames[(fi || 0) % s.frames.length];
+    const s = ART.get(name), c = this.c, f = s.frames[fidx(fi, s.frames.length)];
     if (alpha != null) c.globalAlpha = alpha;
     if (rot || (sx != null && sx !== 1) || (sy != null && sy !== 1)) {
       c.save(); c.translate(x * S, y * S); if (rot) c.rotate(rot); c.scale(sx == null ? 1 : sx, sy == null ? (sx == null ? 1 : sx) : sy);
@@ -52,7 +53,7 @@
   };
   /* 바닥 가운데를 (x, y)에 맞춰 세운 그림 */
   R.up = function (name, x, y, alpha, fi, sc, dy) {
-    const s = ART.get(name), c = this.c, f = s.frames[(fi || 0) % s.frames.length], k = sc || 1;
+    const s = ART.get(name), c = this.c, f = s.frames[fidx(fi, s.frames.length)], k = sc || 1;
     if (alpha != null) c.globalAlpha = alpha;
     c.drawImage(f, Math.round((x - s.w / 2 * k) * S), Math.round((y - (s.h - 3) * k + (dy || 0)) * S), Math.round(s.w * S * k), Math.round(s.h * S * k));
     if (alpha != null) c.globalAlpha = 1;
@@ -197,6 +198,10 @@
     const c = this.c, L = g.L, P = g.P, t = g.t, jr = this.jr;
     const shk = g.shake > 0.1 ? g.shake : 0, cx = Math.round((g.cam.x + (shk ? (jr() - 0.5) * shk * 1.6 : 0)) * S) / S, cy = Math.round((g.cam.y + (shk ? (jr() - 0.5) * shk * 1.6 : 0)) * S) / S;
     c.save(); c.beginPath(); c.rect(0, 0, SW, SH); c.clip();
+    try { this.sceneIn(g, cx, cy); } finally { c.restore(); }      // 그리다 멈춰도 전장 틀(자르기)이 계기판과 고르기 화면에 남지 않게 한다
+  };
+  R.sceneIn = function (g, cx, cy) {
+    const c = this.c, L = g.L, P = g.P, t = g.t, jr = this.jr;
     this.decals(g);
     // 땅
     const tx0 = Math.max(0, Math.floor(cx / TILE)), tx1 = Math.min(this.ntx - 1, Math.floor((cx + W) / TILE)), ty0 = Math.max(0, Math.floor(cy / TILE)), ty1 = Math.min(this.nty - 1, Math.floor((cy + VH) / TILE));
@@ -229,7 +234,6 @@
     if (P.air) this.vehicle(g, cx, cy);
     this.aim(g, cx, cy);
     if (g.stage === 1 && g.ev.rain && t < 9000) { c.strokeStyle = DS.INK; c.lineWidth = 1; c.globalAlpha = 0.3; c.beginPath(); for (let i = 0; i < 90; i++) { const x = jr() * SW * 1.1, y = jr() * SH; c.moveTo(x, y); c.lineTo(x - 8, y + 30); } c.stroke(); c.globalAlpha = 1; }
-    c.restore();
   };
 
   R.vehicle = function (g, cx, cy) {

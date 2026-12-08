@@ -167,7 +167,7 @@ function padLabels(w) {      // 화면 버튼의 작은 글씨를 고른 무기�
   set('#b-b', !w ? '뒤로' : off ? '쉼' : ['기관총', '기관총', '팰렁스', '로켓'][A.g.wi]);
   set('#b-sel', !w ? '쉼' : off ? '유도탄' : ['조준', '지능탄', '조준', '천검'][A.g.wi]);
 }
-/* 출전 준비 화면 뒤에서는 전장마다 맞는 무기가 혼자 싸운다. 작은 규모로 돌린다 */
+/* 출전 준비 화면 뒤에서는 전장마다 맞는 무기가 자동 조종으로 싸운다. 작은 규모로 돌린다 */
 function demoStart() { const i = A.demoI % NSTAGE; A.demo = new DS.Game({ stage: i, weapon: DS.STAGES[i].rec, seed: cfg.seed + A.demoI, scale: 12, demo: true, god: true }); R.prepare(A.demo); }
 function toPick(sel) {
   A.g = null; A.scr = 'pickS'; A.t = 0; IN.clear(); padLabels(null);
@@ -340,9 +340,12 @@ function fit() {
   }
   R.inset = 0;
   const wrap = $('#board-wrap'), cs = getComputedStyle(wrap), w = wrap.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); if (!(w > 0)) return;
-  const maxH = Math.max(200, innerHeight - 130);
+  const padOff = getComputedStyle($('#touchpad')).display === 'none', maxH = Math.max(200, innerHeight - 130 - (padOff ? Math.max(0, h(wrap.querySelector('.board-bottom')) - 22) : 0));     // 판 아래 안내 줄이 여러 줄로 늘면 그만큼 판을 줄여 창 안에 둔다 (화면 버튼이 판 아래에 붙는 기기는 그대로)
   canvas.style.width = Math.floor(Math.min(w, maxH * ratio)) + 'px';
 }
+/* 판을 창 안으로: 전체 화면을 닫은 뒤와 판 아래 안내 줄 높이가 바뀐 때 */
+function keepInView() { if (isFull() || tab !== 'play' || !A.live) return; $('#board-wrap').scrollIntoView({ block: 'nearest', behavior: 'auto' }); }
+function boardSeen() { const r = $('#board-wrap').getBoundingClientRect(); return r.height > 0 && Math.min(r.bottom, innerHeight) - Math.max(r.top, 0) > r.height * 0.6; }
 
 /* 자동 조종(출전 준비 화면의 시범과 시험용)은 game.js의 DS.autoPilot이다 */
 const autoPilot = DS.autoPilot;
@@ -402,7 +405,7 @@ function draw() {
   }
   if (A.scr === 'ready') {
     R.draw(A.demo, true); R.wash(0.34);
-    R.title(W / 2, 46, 104); T('혼자서 갚아 주는 연필 전쟁', W / 2, 90, 14, 'center', 0.9);
+    R.title(W / 2, 46, 104); T('홀로 응징하는 연필 전쟁', W / 2, 90, 14, 'center', 0.9);
     R.box(104, 102, 192, 42, 3, 0.6, 0.6, 0.8);
     T(`적 규모 ${cfg.scale}% · 시드 ${cfg.seed}`, W / 2, 115, 12.5);
     T(`전장 다섯 · 무기 넷 · ${paperName(cfg)}`, W / 2, 132, 9.5, 'center', 0.85);
@@ -461,14 +464,17 @@ function setPseudo(on){ stageFull.classList.toggle('pseudo-full',on); document.d
 let wasNative=false, leaving=false;
 function exitFull(){ if(isPseudo()) return setPseudo(false); if(fullEl()===stageFull){ leaving=true; (document.exitFullscreen||document.webkitExitFullscreen||(()=>{})).call(document); } }
 let hintTimer=0;
-function onFull(){ const on=isFull(), native=fullEl()===stageFull;
+let wasOn=false;
+function onFull(){ const on=isFull(), native=fullEl()===stageFull, left=wasOn&&!on; wasOn=on;
   if(wasNative&&!native){ if(!leaving&&tab==='play'&&inGame()&&!A.auto&&!menu) mainMenu(); leaving=false; }
   if(native&&!wasNative) leaving=false;
   wasNative=native;
   stageFull.classList.toggle('fs',on); stageFull.classList.toggle('side',on&&SIDE_MQ.matches);
   $('#exit-full').hidden=!on; $('#full').textContent=on?'전체 화면 닫기':'전체 화면';
   clearTimeout(hintTimer); $('#full-hint').hidden=!on; if(on) hintTimer=setTimeout(()=>$('#full-hint').hidden=true,5000);
-  fit(); setTimeout(fit,60); if(on) $('#full').blur(); }
+  fit(); setTimeout(fit,60); if(on) $('#full').blur();
+  if(left) [0,60,350,900].forEach(ms=>setTimeout(()=>{ if(!isFull()){ fit(); keepInView(); } },ms)); }      /* 전체 화면을 닫으면 쪽이 예전 자리로 돌아오지 않는 브라우저가 있다. 판을 다시 창 안으로 옮긴다 */
+if(window.ResizeObserver){ let bh=-1; new ResizeObserver(()=>{ const h=$('.board-bottom').offsetHeight; if(h===bh) return; const first=bh<0; bh=h; if(first) return; const seen=boardSeen(); fit(); if(seen) keepInView(); }).observe($('.board-bottom')); }
 document.addEventListener('fullscreenchange',onFull); document.addEventListener('webkitfullscreenchange',onFull);
 SIDE_MQ.addEventListener?SIDE_MQ.addEventListener('change',onFull):SIDE_MQ.addListener(onFull);
 $('#exit-full').onclick=exitFull;
