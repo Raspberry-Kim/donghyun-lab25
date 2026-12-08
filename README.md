@@ -1,12 +1,12 @@
-# 동현맅 v1.24
+# 동현맅 v1.25
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24963484.svg)](https://doi.org/10.5281/zenodo.24963484)
 
-동현랭으로 출전 조건을 정하는 **1인용 연필 전쟁 게임**이다. 거친 미색 종이 위에 연필로 그린 패배했던 역사적 전장에 홀로 현대 전투장비를 갖고 참전한다. 이름의 ‘맅’은 ‘역사적 응징’의 의미로 retribution의 첫 발음에서 가져왔고, 영문 이름은 donghyunret이다. 부제는 ‘역사적 응징의 연필 전쟁’.
+동현랭으로 출전 조건을 정하는 **1인용 연필 전쟁 게임**이다. 거친 미색 종이 위에 연필로 그린 패배했던 역사적 전장에 현대 전투장비를 갖고 참전한다. 이름의 ‘맅’은 ‘역사적 응징’의 의미로 retribution의 첫 발음에서 가져왔고, 영문 이름은 donghyunret이다. 부제는 ‘역사적 응징의 연필 전쟁’.
 
 아군은 역사에 적힌 그대로 약하다. 성벽 위에서 활을 쏘고 진을 지키지만 그대로 두면 몇 분 안에 무너진다. 그 사이에서 내가 갖고 들어간 현대 전투장비가 적 대부분을 맡는다.
 
-모든 판을 묶는 DOI는 [`10.5281/zenodo.24963484`](https://doi.org/10.5281/zenodo.24963484)이다. 이번 판은 [v1.24 릴리스](https://github.com/Raspberry-Kim/donghyun-lab25/releases/tag/v1.24)이며 Zenodo 보관본은 [records/24973014](https://zenodo.org/records/24973014)(DOI `10.5281/zenodo.24973014`)이다.
+모든 판을 묶는 DOI는 [`10.5281/zenodo.24963484`](https://doi.org/10.5281/zenodo.24963484)이다. 이번 판은 [v1.25 릴리스](https://github.com/Raspberry-Kim/donghyun-lab25/releases/tag/v1.25)이다.
 
 ## 흐름
 
