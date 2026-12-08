@@ -1,0 +1,64 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+title: "Donghyunret (동현맅): a single-player pencil-sketch battle laboratory in which one modern weapon defends five historical Korean battlefields, with the enemy scale, the seed and the paper colour set through the esoteric language Donghyun-lang"
+type: software
+version: "0.01"
+date-released: "2026-12-08"
+authors:
+  - family-names: Kim
+    given-names: Dong Hyun
+    orcid: "https://orcid.org/0000-0001-9883-0229"
+    affiliation: "Inha University College of Medicine"
+license: MIT
+abstract: >-
+  Donghyunret is a browser-based, noncommercial toy. The player first picks
+  one of five battlefields that were lost in history - Bonguisanseong
+  in Chuncheon (the Chunju fortress of the chronicles, 1253), Jinju fortress (1593), Chilcheollyang (1597), Namhansanseong
+  with Ssangnyeong (1637) and the Gapgot crossing of Ganghwa island
+  (1637) - and then one of four present-day weapons: the
+  K9 self-propelled howitzer, the K2 tank, the destroyer ROKS Daeho Kim
+  Jongseo or the LAH-1 light armed helicopter. Each weapon has its own
+  controls. The allied garrison behaves as weakly as the records describe
+  and falls within minutes if left alone; the single weapon has to account
+  for most of the invading force. Every soldier is drawn individually
+  with a simplified hat and weapon, and blood is drawn in red pencil. Terrain,
+  walls, palisades and blast damage are computed on a grid of 4-unit
+  cells, soldiers follow a distance field toward gates and breaches, and
+  walls and landmark buildings are redrawn in four stages of ruin as their
+  strength falls. The player's own fire also harms allies and walls. A
+  weapon that does not suit the field (a destroyer at an inland fortress)
+  does only what it can from off the map. The enemy scale (10-100 %), the
+  seed (1-9999) and the paper colour are chosen through a program written
+  in the esoteric programming language Donghyun-lang; the same seed and
+  the same input give the same battle. Input is keyboard, an on-screen
+  directional pad with buttons, and gamepad, with fullscreen. The battle
+  conditions can be saved to three browser slots or to a .dhsave file.
+  Troop numbers follow chronicles and reference works where available and
+  are marked as game values otherwise; blast radii, firing intervals and
+  ammunition counts are game values. No image file is used: every wall,
+  tower, ship, weapon, explosion and the paper grain is drawn by code as
+  wobbly graphite strokes, using the pencil engine of Donghyuns. Holding
+  all five battlefields is celebrated with falling petals and a short
+  fanfare synthesised in the browser from the trio melody of Elgar's Pomp
+  and Circumstance March No. 1 (1901, public domain); no recording is
+  used. No graphics, sound, text, data or code of any other game is used.
+  The MIT license applies to the Donghyunret code and documentation; the
+  page fonts are under the SIL Open Font License. See LICENSE and
+  CREDITS.md.
+keywords:
+  - real-time tactics game
+  - Korean history
+  - procedural drawing
+  - esoteric programming language
+  - JavaScript
+references:
+  - type: software
+    title: "Donghyun-lang (동현랭): a Korean esoteric programming language with a browser playground"
+    authors:
+      - family-names: Kim
+        given-names: Dong Hyun
+        orcid: "https://orcid.org/0000-0001-9883-0229"
+        affiliation: "Inha University College of Medicine"
+    version: "1.55"
+    license: MIT
+    repository-code: "https://github.com/Raspberry-Kim/donghyun-lang"
