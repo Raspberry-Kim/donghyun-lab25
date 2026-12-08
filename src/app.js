@@ -369,7 +369,8 @@ function step() {
   if (A.scr === 'prep') { if (++A.prep === 3) { const f = A.prepFn; A.prepFn = null; f(); } }
   else if (A.scr === 'ready') { const d = A.demo; if (d) { if ((d.mode !== 'play' && d.modeT > 300) || d.t > 5400) { A.demoI++; demoStart(); } else { d.update(autoPilot(d)); R.pump(d); } } }
   else if (A.scr === 'pickS') {
-    if (inp.pauseEdge && !inp.ok) pickMenu0();
+    if (inp.back && !inp.ok) { SFX.play('tick'); backToSetup(); }      // 고르기의 첫 화면에서 뒤로 가면 출전 준비 화면이다
+    else if (inp.pauseEdge && !inp.ok) pickMenu0();
     else { const c = pick(NSTAGE, true, A.rects, true); if (c >= 0) { A.si = c; A.scr = 'pickW'; A.sel = DS.STAGES[c].rec; A.t = 0; $('#day').textContent = '무기 고르기'; $('#tile-info').textContent = DS.STAGES[c].note; status('무기 고르기'); } }
   }
   else if (A.scr === 'pickW') {
