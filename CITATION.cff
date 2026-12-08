@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it using the metadata below."
-title: "Donghyunret (동현맅): a single-player pencil-sketch battle laboratory in which one modern weapon defends five historical Korean battlefields, with the enemy scale, the seed and the paper colour set through the esoteric language Donghyun-lang"
+title: "Donghyunret (동현맅): a single-player pencil-sketch battle laboratory in which the player enters five lost historical Korean battlefields alone with a modern weapon, with the enemy scale, the seed and the paper colour set through the esoteric language Donghyun-lang"
 type: software
-version: "0.01"
+version: "0.04"
 date-released: "2026-12-08"
 authors:
   - family-names: Kim
@@ -19,7 +19,7 @@ abstract: >-
   K9 self-propelled howitzer, the K2 tank, the destroyer ROKS Daeho Kim
   Jongseo or the LAH-1 light armed helicopter. Each weapon has its own
   controls. The allied garrison behaves as weakly as the records describe
-  and falls within minutes if left alone; the single weapon has to account
+  and falls within minutes if left alone; the player's modern weapon has to account
   for most of the invading force. Every soldier is drawn individually
   with a simplified hat and weapon, and blood is drawn in red pencil. Terrain,
   walls, palisades and blast damage are computed on a grid of 4-unit

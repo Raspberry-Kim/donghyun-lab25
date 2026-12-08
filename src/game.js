@@ -1,5 +1,5 @@
-/* 싸움터 — 병사 한 명이 한 개체다. 4칸 격자의 밀도와 흐름장으로 걷고, 붐비면 멈추고, 맞닿으면 싸운다.
-   성벽·문·목책·누각은 방어력이 깎이면 금이 가고 무너져 잔해가 된다. 내 무기 하나만 내가 조종한다. */
+/* 전장 — 병사 한 명이 한 개체다. 4칸 격자의 밀도와 흐름장으로 걷고, 붐비면 멈추고, 맞닿으면 싸운다.
+   성벽·문·목책·누각은 방어력이 깎이면 금이 가고 무너져 잔해가 된다. 내가 조종하는 것은 고른 현대 무기다. */
 (function () {
   'use strict';
   const DS = window.DS, RNG = DS.RNG, CS = DS.CS, T = DS.T, TSPD = DS.TSPD, PI = Math.PI;
@@ -16,7 +16,7 @@
     STONE: { r: 4.5, sd: 90, ed: 0, big: 0, src: 'e' }, HONGI: { r: 7, sd: 110, ed: 70, big: 1, src: 'e' }, POWDER: { r: 15, sd: 60, ed: 0, big: 3, src: 'x' }, SHIPGUN: { r: 3.4, sd: 0, ed: 24, big: 0, src: 'a' },
     K9_CD: 16, K9_MAG: 48, K9_RELOAD: 200, K2_CD: 13, K2_RANGE: 280, K2_SP: 0.95, K2_TURN0: 0.008, K2_TURN_UP: 0.0035, K2_TURN: 0.055, K2_STAM: 8, MG_RANGE: 120,
     DDG_CD: 22, DDG_MSL: 16, DDG_MSL_LAND: 32, BOAT_HP: 46, BOAT_SP: 0.42, DDG_SP: 0.8, PHX_RANGE: 100,
-    SIEGE: 0.008, LAH_SP: 1.5, LAH_RK: 14, LAH_RK_RELOAD: 60, LAH_ATGM: 4, LAH_ATGM_RELOAD: 240, ROUT: 0.06, ROUT_HQ: 0.15
+    SIEGE: 0.008, LAH_SP: 1.5, LAH_ACC: 0.06, LAH_YAW: 0.09, LAH_YAW_MAX: 0.07, LAH_RK: 14, LAH_RK_RELOAD: 60, LAH_ATGM: 4, LAH_ATGM_RELOAD: 240, ROUT: 0.06, ROUT_HQ: 0.15
   };
 
   /* ───────── 흐름장: 목표에서 거꾸로 퍼지는 최단 거리 ───────── */
@@ -381,7 +381,7 @@
       }
     }
     // 배설의 12척
-    if (!this.ev.bae && this.aAlive < this.aTotal * 0.6) { this.ev.bae = 1; let k = 0; const c = E.filter(e => !e.dead && e.side === 1 && e.k === 'panok').sort((a, b) => a.x - b.x); for (const e of c) { if (k >= 12) break; e.gone = true; k++; } this.say('경상우수사 배설의 12척이 싸움터를 벗어난다.'); }
+    if (!this.ev.bae && this.aAlive < this.aTotal * 0.6) { this.ev.bae = 1; let k = 0; const c = E.filter(e => !e.dead && e.side === 1 && e.k === 'panok').sort((a, b) => a.x - b.x); for (const e of c) { if (k >= 12) break; e.gone = true; k++; } this.say('경상우수사 배설의 12척이 전장을 벗어난다.'); }
     if (this.t % 30 === 0) { let k = 0; for (let i = 0; i < E.length; i++) if (!E[i].dead || E[i] === this.keepE) E[k++] = E[i]; E.length = k; for (const e of E) e.tgt = e.tgt === -2 ? -2 : -1; }
   };
 
@@ -451,7 +451,7 @@
       if (inp.selEdge) { if (P.am3 <= 0) this.say('지능탄을 다 썼다.', true); else { const tg = this.bigTarget(P.x, P.y, 420); if (!tg) this.say('표적이 없다.', true); else { P.am3--; this.pr.push({ k: 'atgm', x0: P.x, y0: P.y, x1: tg.x, y1: tg.y, t: 0, T: 46, o: K.ATGM, h: 60 }); this.sfx('bomb'); this.say('지능탄 → ' + (tg.name || NAME[tg.k] || '표적'), true); } } }
     } else if (P.w === 'lah') {
       const lock = inp.a || inp.b;
-      if (d) { P.vx += (d[0] * K.LAH_SP - P.vx) * 0.12; P.vy += (d[1] * K.LAH_SP - P.vy) * 0.12; if (!lock) { let da = Math.atan2(d[1], d[0]) - P.hd; while (da > PI) da -= 2 * PI; while (da < -PI) da += 2 * PI; P.hd += da * 0.2; } } else { P.vx *= 0.9; P.vy *= 0.9; }
+      if (d) { P.vx += (d[0] * K.LAH_SP - P.vx) * K.LAH_ACC; P.vy += (d[1] * K.LAH_SP - P.vy) * K.LAH_ACC; if (!lock) { let da = Math.atan2(d[1], d[0]) - P.hd; while (da > PI) da -= 2 * PI; while (da < -PI) da += 2 * PI; P.hd += Math.max(-K.LAH_YAW_MAX, Math.min(K.LAH_YAW_MAX, da * K.LAH_YAW)); } }      // 속도와 기수가 누른 쪽을 천천히 따라간다 else { P.vx *= 0.9; P.vy *= 0.9; }
       P.x = Math.max(8, Math.min(L.ww - 8, P.x + P.vx)); P.y = Math.max(8, Math.min(L.wh - 8, P.y + P.vy)); P.td = P.hd;
       if (inp.a && P.cd1 <= 0) { P.cd1 = 2; this.mg(P.x + Math.cos(P.hd) * 8, P.y + Math.sin(P.hd) * 8, P.hd, 150, 14, 14, 4); }
       if (P.rl2 > 0) { if (--P.rl2 === 0) { P.am2 = K.LAH_RK; this.say('로켓을 다시 채웠다.', true); } }
