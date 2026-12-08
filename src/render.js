@@ -400,7 +400,7 @@
       if (done && done[i]) { this.ring(x + cw - 12, y0 + 12, 7.6, 0.9, 0.85, i); this.text('승', x + cw - 12, y0 + 12.4, 9, 'center'); }
       this.text(String(i + 1), x + 8, y0 + 9, 9, 'center', 0.6);
     });
-    this.text(DS.touch ? '카드를 누르면 고르고, 한 번 더 누르면 정한다' : '← → 고르기 · X 또는 Enter 정하기', W / 2, 206, 9.5, 'center', 0.9);
+    this.text(DS.touch ? '카드를 누르면 고르고, 한 번 더 누르면 정한다 · B 뒤로' : '← → 고르기 · X 또는 Enter 정하기 · Z 뒤로', W / 2, 206, 9.5, 'center', 0.9);
     return rects;
   };
   R.menuWeapon = function (si, sel, t) {

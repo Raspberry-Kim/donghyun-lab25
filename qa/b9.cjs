@@ -33,7 +33,7 @@ const { chromium } = require('/home/user/node_modules/playwright'); const fs = r
   await pg.evaluate(() => window.advanceTime(4500)); console.log('lose: end', await st(pg)); await pg.locator('#game').screenshot({ path: D + '42-lose.png' });
   await pg.keyboard.press('KeyX'); await pg.evaluate(() => window.advanceTime(600)); console.log('lose: after X', await st(pg));
   await pg.context().close();
-  // 4) 다섯 전장 뒤 꽃비: 넷을 지킨 상태에서 춘천봉의산성을 자동 조종으로
+  // 4) 다섯 전장 뒤 꽃비: 넷을 지킨 상태에서 봉의산성을 자동 조종으로
   pg = await open('?debug=1&auto=1&stage=1&weapon=1', () => { try { localStorage.setItem('donghyunret:done', '[false,true,true,true,true]'); } catch (e) { } });
   for (let i = 0; i < 40; i++) { await pg.evaluate(() => window.advanceTime(200)); if (await pg.evaluate(() => window.__donghyunret.A.scr === 'game')) break; }
   for (let i = 0; i < 30; i++) { await pg.evaluate(() => window.advanceTime(10000)); if (JSON.parse(await st(pg)).mode !== 'play') break; }
