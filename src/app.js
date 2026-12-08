@@ -405,7 +405,7 @@ function draw() {
   }
   if (A.scr === 'ready') {
     R.draw(A.demo, true); R.wash(0.34);
-    R.title(W / 2, 46, 104); T('홀로 응징하는 연필 전쟁', W / 2, 90, 14, 'center', 0.9);
+    R.title(W / 2, 46, 104); T('역사적 응징의 연필 전쟁', W / 2, 90, 14, 'center', 0.9);
     R.box(104, 102, 192, 42, 3, 0.6, 0.6, 0.8);
     T(`적 규모 ${cfg.scale}% · 시드 ${cfg.seed}`, W / 2, 115, 12.5);
     T(`전장 다섯 · 무기 넷 · ${paperName(cfg)}`, W / 2, 132, 9.5, 'center', 0.85);
