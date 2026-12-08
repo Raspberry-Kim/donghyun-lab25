@@ -44,7 +44,7 @@ $('.brand').onclick = e => { e.preventDefault(); document.querySelector('[data-t
 
 /* ---------- 규칙 탭의 표 ---------- */
 const gv = on => on ? ' <small>게임 값</small>' : '';
-$('#stage-table').innerHTML = '<thead><tr><th>전장</th><th>때</th><th>적</th><th>아군</th><th>지킬 곳</th><th>맞는 무기</th><th>전장의 모습</th><th>역사에서는</th></tr></thead><tbody>' + DS.STAGES.map((st, i) => `<tr><td>${i + 1} <b>${st.name}</b></td><td>${st.sub}</td><td>${st.foe} ${fmt(st.enemy)}${st.unit}${gv(st.enemyGame)}</td><td>${fmt(st.ally)}${st.unit}${gv(st.allyGame)}</td><td>${st.keepName}</td><td>${DS.WEAPONS[st.rec].name}</td><td>${st.note}</td><td>${st.hist}</td></tr>`).join('') + '</tbody>';
+$('#stage-table').innerHTML = '<thead><tr><th>전장</th><th>때</th><th>적</th><th>아군</th><th>지킬 곳</th><th>맞는 무기</th><th>전장의 모습</th><th>실제 역사에서는</th></tr></thead><tbody>' + DS.STAGES.map((st, i) => `<tr><td>${i + 1} <b>${st.name}</b></td><td>${st.sub}</td><td>${st.foe} ${fmt(st.enemy)}${st.unit}${gv(st.enemyGame)}</td><td>${fmt(st.ally)}${st.unit}${gv(st.allyGame)}</td><td>${st.keepName}</td><td>${DS.WEAPONS[st.rec].name}</td><td>${st.note}</td><td>${st.hist}</td></tr>`).join('') + '</tbody>';
 $('#weapon-table').innerHTML = '<thead><tr><th>무기</th><th>X</th><th>Z</th><th>C</th><th>Shift</th><th>성격</th></tr></thead><tbody>' + DS.WEAPONS.map(w => `<tr><td><b>${w.name}</b><br><small>${w.en}</small></td><td>${w.main}</td><td>${w.sub}</td><td>${w.sel}</td><td>${w.sp}</td><td>${w.note}</td></tr>`).join('') + '</tbody>';
 const FOES = [
   ['pk9', 'K9 자주포', '155mm 곡사포를 조준점에 떨어뜨린다. 고폭탄은 좁고 세게, 확산탄은 넓게 터진다.'],
