@@ -368,7 +368,7 @@
       this.stroke([[130, 73], [200, 75], [270, 72.5]], 0.8, 0.7 * a);
       const rows = [['내가 물리친 적', fmt(st.kills) + S_.unit + ' (' + Math.round(st.share * 100) + '%)'], ['아군이 물리친 적', fmt(st.aKills) + S_.unit], ['달아난 적', fmt(st.fled) + S_.unit], ['남은 아군', fmt(st.ally) + ' / ' + fmt(st.ally0) + S_.unit], ['내 포화에 쓰러진 아군', fmt(st.ff) + S_.unit], ['걸린 시간', mm + '분 ' + ss + '초']];
       rows.forEach((r, i) => { if (g.modeT > 115 + i * 12) { this.text(r[0], 128, 86 + i * 11.4, 9.5, 'left', a * 0.9); this.text(r[1], 272, 86 + i * 11.4, 9.5, 'right', a); } });
-      if (g.modeT > 200) this.text('역사에서는 — ' + S_.hist.split('. ')[0].replace(/\.$/, '') + '.', W / 2, 158, 8, 'center', a * 0.8);
+      if (g.modeT > 200) this.text('실제 역사에서는 ' + S_.hist.split('. ')[0].replace(/\.$/, '') + '.', W / 2, 158, 8, 'center', a * 0.8);
       if (g.modeT > 230 && ((g.modeT / 30) | 0) % 2 === 0) this.text(DS.touch ? '화면을 누르면 전장 고르기로' : 'X 또는 Enter로 전장 고르기로', W / 2, 173, 9, 'center');
     }
   };
