@@ -1,0 +1,20 @@
+const { chromium } = require('/home/user/node_modules/playwright');
+(async () => {
+  const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1280, height: 900 } });
+  const errs = []; pg.on('pageerror', e => errs.push('PAGEERR ' + e.message + '\n' + (e.stack || '').split('\n').slice(0, 5).join('\n'))); pg.on('console', m => { if (m.type() === 'error') errs.push('CONSOLE ' + m.text()); });
+  const shot = n => pg.locator('#game').screenshot({ path: __dirname + '/shots/' + n + '.png' });
+  const adv = ms => pg.evaluate(ms => window.advanceTime(ms), ms);
+  await pg.goto('file://' + __dirname + '/../dist/index.html?debug=1');
+  await pg.waitForFunction(() => document.body.classList.contains('ready'), null, { timeout: 60000 });
+  await pg.waitForTimeout(800);
+  await pg.locator('.header').screenshot({ path: __dirname + '/shots/00-header.png' });
+  await adv(3000); await shot('01-ready');
+  await pg.click('#run'); await pg.waitForFunction(() => window.__donghyunret.A.scr === 'pickS', null, { timeout: 60000 }).catch(() => errs.push('pickS timeout'));
+  await adv(500); await shot('02-pickS');
+  await pg.keyboard.press('ArrowRight'); await adv(100); await pg.keyboard.press('KeyX'); await adv(300); await shot('03-pickW');
+  await pg.keyboard.press('KeyX'); await adv(200);
+  await pg.waitForFunction(() => window.__donghyunret.A.scr === 'game', null, { timeout: 60000 }).catch(() => errs.push('game timeout'));
+  await adv(600); await shot('04-brief');
+  console.log((await pg.evaluate(() => window.render_game_to_text())).slice(0, 900));
+  console.log(errs.join('\n') || 'no errors'); await b.close();
+})();

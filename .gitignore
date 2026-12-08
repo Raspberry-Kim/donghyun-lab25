@@ -1,0 +1,6 @@
+node_modules/
+dist/
+qa/tmp/
+qa/*.png
+qa/shots/
+.DS_Store

@@ -1,0 +1,7 @@
+DonghyunRit-Display.woff2, DonghyunRit-Hand-Regular.woff2, DonghyunRit-Hand-Bold.woff2
+
+'맅'(U+B9C5) 한 글자가 든 글꼴이다. Black Han Sans와 Gaegu에는 이 글자가 없어,
+같은 글꼴의 다른 글자에서 ㄹ·ㅣ와 받침 ㅌ의 윤곽을 가져와 맞추었다(tools/make-rit.py).
+Black Han Sans에서 만든 것은 'Donghyun Rit Display', Gaegu에서 만든 것은 'Donghyun Rit Hand'라는
+이름으로 두었고, 원본과 같은 SIL Open Font License 1.1을 따른다.
+원본의 저작권과 이용 조건은 BlackHanSans-OFL.txt, Gaegu-OFL.txt에 있다.
