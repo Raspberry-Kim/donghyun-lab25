@@ -3,7 +3,7 @@ const { chromium } = require('/home/user/node_modules/playwright');
 const only = process.argv.slice(2).map(Number);
 (async () => {
   const b = await chromium.launch(); let bad = 0;
-  const jobs = only.length ? [only] : [[1, 1], [2, 2], [3, 3], [4, 4], [5, 3], [6, 5], [6, 6]];
+  const jobs = only.length ? [only] : [[1, 1], [2, 2], [3, 3], [4, 4], [5, 3], [6, 5], [6, 6], [1, 5], [4, 5]];
   for (const [si, wi] of jobs) {
     const pg = await b.newPage({ viewport: { width: 1280, height: 900 } });
     pg.on('pageerror', e => console.log('  PAGEERR', e.message));
