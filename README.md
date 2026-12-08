@@ -6,7 +6,7 @@
 
 아군은 역사에 적힌 그대로 약하다. 성벽 위에서 활을 쏘고 진을 지키지만 그대로 두면 몇 분 안에 무너진다. 그 사이에서 내가 갖고 들어간 현대 전투장비가 적 대부분을 맡는다.
 
-모든 판을 묶는 DOI는 [`10.5281/zenodo.24963484`](https://doi.org/10.5281/zenodo.24963484)이다. 이번 판은 [v1.24 릴리스](https://github.com/Raspberry-Kim/donghyun-lab25/releases/tag/v1.24)이다.
+모든 판을 묶는 DOI는 [`10.5281/zenodo.24963484`](https://doi.org/10.5281/zenodo.24963484)이다. 이번 판은 [v1.24 릴리스](https://github.com/Raspberry-Kim/donghyun-lab25/releases/tag/v1.24)이며 Zenodo 보관본은 [records/24973014](https://zenodo.org/records/24973014)(DOI `10.5281/zenodo.24973014`)이다.
 
 ## 흐름
 
