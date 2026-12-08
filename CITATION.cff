@@ -1,9 +1,9 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it using the metadata below."
-title: "Donghyunret (동현맅): a single-player pencil-sketch battle laboratory in which the player enters five lost historical Korean battlefields alone with a modern weapon, with the enemy scale, the seed and the paper colour set through the esoteric language Donghyun-lang"
+title: "Donghyunret (동현맅): a single-player pencil-sketch battle laboratory in which the player enters six lost historical Korean battlefields alone with a modern weapon, with the enemy scale, the seed and the paper colour set through the esoteric language Donghyun-lang"
 type: software
 doi: "10.5281/zenodo.24963484"
-version: "1.1"
+version: "1.20"
 date-released: "2026-12-08"
 authors:
   - family-names: Kim
@@ -13,12 +13,13 @@ authors:
 license: MIT
 abstract: >-
   Donghyunret is a browser-based, noncommercial toy. The player first picks
-  one of five battlefields that were lost in history - Bonguisanseong
+  one of six battlefields that were lost in history - Bonguisanseong
   in Chuncheon (the Chunju fortress of the chronicles, 1253), Jinju fortress (1593), Chilcheollyang (1597), Namhansanseong
-  with Ssangnyeong (1637) and the Gapgot crossing of Ganghwa island
-  (1637) - and then one of four present-day weapons: the
+  with Ssangnyeong (1637), the Gapgot crossing of Ganghwa island
+  (1637) and Pyongyang fortress (668) - and then one of six present-day weapons: the
   K9 self-propelled howitzer, the K2 tank, the destroyer ROKS Daeho Kim
-  Jongseo or the LAH-1 light armed helicopter. Each weapon has its own
+  Jongseo, the LAH-1 light armed helicopter, the K239 Chunmoo multiple
+  rocket launcher or the KSM-120 Bigyeok self-propelled mortar. Each weapon has its own
   controls. The allied garrison behaves as weakly as the records describe
   and falls within minutes if left alone; the player's modern weapon has to account
   for most of the invading force. Every soldier is drawn individually
@@ -40,7 +41,7 @@ abstract: >-
   the sortie screen, handwritten by the author; every wall, tower, ship,
   weapon, explosion and the paper grain is drawn by code as
   wobbly graphite strokes, using the pencil engine of Donghyuns. Holding
-  all five battlefields is celebrated with falling petals and a short
+  all six battlefields is celebrated with falling petals and a short
   fanfare synthesised in the browser from the trio melody of Elgar's Pomp
   and Circumstance March No. 1 (1901, public domain); no recording is
   used. No graphics, sound, text, data or code of any other game is used.

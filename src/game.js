@@ -13,9 +13,11 @@
   const K = DS.K = {
     HE: { r: 21, sd: 420, ed: 400, big: 3 }, DP: { r: 38, pk: 0.55, sd: 40, ed: 70, big: 2, dp: true }, TK: { r: 16, sd: 260, ed: 320, big: 1 },
     G5: { r: 13, sd: 220, ed: 260, big: 2 }, MSL: { r: 32, sd: 2400, ed: 2400, big: 4 }, RK: { r: 20, sd: 110, ed: 130, big: 1 }, ATGM: { r: 24, sd: 900, ed: 900, big: 2 },
+    R130: { r: 21, sd: 60, ed: 90, big: 1 }, R239: { r: 34, sd: 1100, ed: 1200, big: 3 }, MT: { r: 14, sd: 120, ed: 200, big: 1 },
     STONE: { r: 4.5, sd: 90, ed: 0, big: 0, src: 'e' }, HONGI: { r: 7, sd: 110, ed: 70, big: 1, src: 'e' }, POWDER: { r: 15, sd: 60, ed: 0, big: 3, src: 'x' }, SHIPGUN: { r: 3.4, sd: 0, ed: 24, big: 0, src: 'a' },
     K9_CD: 16, K9_MAG: 48, K9_RELOAD: 200, K2_CD: 13, K2_RANGE: 280, K2_SP: 0.95, K2_TURN0: 0.008, K2_TURN_UP: 0.0035, K2_TURN: 0.055, K2_STAM: 8, MG_RANGE: 120,
     DDG_CD: 22, DDG_MSL: 16, DDG_MSL_LAND: 32, BOAT_HP: 46, BOAT_SP: 0.42, DDG_SP: 0.8, PHX_RANGE: 100,
+    CM_MAG: 40, CM_CD: 3, CM_RELOAD: 160, CM_G: 12, CM_GCD: 26, CM_GRELOAD: 300, CM_MIN: 50, CM_SPREAD: 34, CM_SP: 0.8, BG_CD: 6, BG_BURST: 8, BG_REST: 36, BG_MIN: 16, BG_SP: 0.62,
     SIEGE: 0.008, LAH_SP: 1.5, LAH_ACC: 0.06, LAH_YAW: 0.09, LAH_YAW_MAX: 0.07, LAH_RK: 14, LAH_RK_RELOAD: 60, LAH_ATGM: 4, LAH_ATGM_RELOAD: 240, ROUT: 0.06, ROUT_HQ: 0.15
   };
 
@@ -390,6 +392,8 @@
     const L = this.L, w = this.W.key, s = L.start[w], P = this.P = { w: w, x: s[0], y: s[1], hd: s[2], td: s[2], ax: s[0], ay: s[1], aim: false, cd1: 0, cd2: 0, cd3: 0, am1: 0, am2: 0, am3: 0, rl1: 0, rl2: 0, rl3: 0, dmg: 0, stun: 0, off: false, air: false, sea: false, rs: 1.4, shell: 0, vx: 0, vy: 0, v: 0, rad: 7, mv: 0, fire: 0 };
     if (w === 'k9') { P.aim = true; P.am1 = K.K9_MAG; P.rad = 8; this.aimDefault(); }
     else if (w === 'k2') { P.am3 = K.K2_STAM; P.rad = 7; }
+    else if (w === 'chunmoo') { P.aim = true; P.am1 = K.CM_MAG; P.am2 = K.CM_G; P.rad = 8; this.aimDefault(); }
+    else if (w === 'bigyeok') { P.aim = true; P.am1 = K.BG_BURST; P.rad = 7; this.aimDefault(); }
     else if (w === 'lah') { P.air = true; P.am2 = K.LAH_RK; P.am3 = K.LAH_ATGM; P.rad = 0; }
     else { P.tr = 0; P.trS = 0; if (L.sea || L.strait) { P.sea = true; P.am3 = K.DDG_MSL; P.rad = 9; } else { P.off = true; P.aim = true; P.am3 = K.DDG_MSL_LAND; this.aimDefault(); } }
   };
@@ -420,10 +424,19 @@
     const c0 = this.cell(Math.max(0, Math.min(L.ww - 1, tx)), Math.max(0, Math.min(L.wh - 1, ty))); let h = 0, tl = 0; D[c0] = 0; Q[tl++] = c0;
     while (h < tl) { const c = Q[h++], cx = c % gw, cy = (c / gw) | 0, d = D[c] + 1; for (let k = 0; k < 8; k += 2) { const nx = cx + DXI[k], ny = cy + DYI[k]; if (nx < 2 || ny < 2 || nx >= gw - 2 || ny >= gh - 2) continue; const q = ny * gw + nx; if (D[q] !== 65535) continue; const sq = L.sid[q], t = L.ter[q]; if (sq ? L.structs[sq - 1].kind !== 'pal' : (t === T.ROCK || (t === T.DEEP && (L.sea || L.strait)))) continue; D[q] = d; Q[tl++] = q; } }
   };
-  G.densest = function (x, y, range, clear) {      // 가까운 곳에서 적이 가장 빽빽한 칸 (clear: 아군 성벽에서 그만큼 떨어진 곳만)
-    const L = this.L, gw = L.gw, cE = this.cE, cA = this.cA, wd = this.wd; let best = -1, bv = 0; const c0 = Math.max(1, ((x - range) / CS) | 0), c1 = Math.min(gw - 2, ((x + range) / CS) | 0), r0 = Math.max(1, ((y - range) / CS) | 0), r1 = Math.min(L.gh - 2, ((y + range) / CS) | 0);
-    for (let j = r0; j <= r1; j += 2) for (let i = c0; i <= c1; i += 2) { const c = j * gw + i; if (clear && ((wd && wd.dist[c] * CS < clear) || cA[c] + cA[c + 2] + cA[c - 2] + cA[c + gw * 2] + cA[c - gw * 2] > 0)) continue; const v = cE[c] + cE[c + 1] + cE[c - 1] + cE[c + gw] + cE[c - gw]; if (v > bv) { bv = v; best = c; } }
+  G.densest = function (x, y, range, clear, kr) {      // 가까운 곳에서 적이 가장 빽빽한 칸 (clear: 아군 성벽에서 그만큼 떨어진 곳만, kr: 지킬 건물에서 그만큼 떨어진 곳만)
+    const L = this.L, gw = L.gw, cE = this.cE, cA = this.cA, wd = this.wd; let best = -1, bv = 0; const kS = kr && this.keepS && !this.keepS.dead ? this.keepS : null, kd = kS ? kr + (kS.len || 8) / 2 : 0; const c0 = Math.max(1, ((x - range) / CS) | 0), c1 = Math.min(gw - 2, ((x + range) / CS) | 0), r0 = Math.max(1, ((y - range) / CS) | 0), r1 = Math.min(L.gh - 2, ((y + range) / CS) | 0);
+    for (let j = r0; j <= r1; j += 2) for (let i = c0; i <= c1; i += 2) { const c = j * gw + i; if (kS && Math.hypot(i * CS + 2 - kS.x, j * CS + 2 - kS.y) < kd) continue; if (clear && ((wd && wd.dist[c] * CS < clear) || cA[c] + cA[c + 2] + cA[c - 2] + cA[c + gw * 2] + cA[c - gw * 2] > 0)) continue; const v = cE[c] + cE[c + 1] + cE[c - 1] + cE[c + gw] + cE[c - gw]; if (v > bv) { bv = v; best = c; } }
     return best < 0 ? null : [(best % gw) * CS + 2, ((best / gw) | 0) * CS + 2, bv];
+  };
+  /* 조준점으로 쏘는 차량(천무·비격): C로 조준과 기동을 바꾸고, 기동 때는 차체를 몬다 */
+  G.gunCar = function (inp, d, sp0) {
+    const P = this.P, L = this.L;
+    if (inp.selEdge) { P.aim = !P.aim; this.say(P.aim ? '조준' : '기동', true); this.sfx('tick'); }
+    if (P.aim) this.moveAim(inp);
+    else if (d) { const sp = sp0 * Math.max(0.4, TSPD[L.ter[this.cell(P.x, P.y)]]), nx = P.x + d[0] * sp, ny = P.y + d[1] * sp; if (this.canDrive(nx + d[0] * 7, ny + d[1] * 7)) { P.x = nx; P.y = ny; P.ax = Math.max(4, Math.min(L.ww - 4, P.ax + d[0] * sp)); P.ay = Math.max(4, Math.min(L.wh - 4, P.ay + d[1] * sp)); P.mv = 1; this.crush(6); } P.hd = Math.atan2(d[1], d[0]); }
+    P.td = Math.atan2(P.ay - P.y, P.ax - P.x);
+    return Math.hypot(P.ax - P.x, P.ay - P.y);
   };
   G.player = function (inp) {
     const P = this.P, L = this.L, r = this.r;
@@ -458,6 +471,17 @@
       else if (inp.b && P.cd2 <= 0) { P.cd2 = 3; P.am2--; const a = P.hd + (r() - 0.5) * 0.12, dist = 90 + r() * 80; this.pr.push({ k: 'rocket', x0: P.x, y0: P.y, x1: P.x + Math.cos(a) * dist, y1: P.y + Math.sin(a) * dist, t: 0, T: dist / 6, o: K.RK, h: 0 }); this.sfx('shot'); if (P.am2 <= 0) P.rl2 = K.LAH_RK_RELOAD; }
       if (P.rl3 > 0) { if (--P.rl3 === 0) { P.am3 = K.LAH_ATGM; this.say('천검을 다시 달았다.', true); } }
       else if (inp.selEdge) { const tg = this.bigTarget(P.x, P.y, 340), dn = tg ? null : this.densest(P.x + Math.cos(P.hd) * 120, P.y + Math.sin(P.hd) * 120, 80); const tx = tg ? tg.x : dn ? dn[0] : P.x + Math.cos(P.hd) * 150, ty = tg ? tg.y : dn ? dn[1] : P.y + Math.sin(P.hd) * 150; P.am3--; this.pr.push({ k: 'atgm', x0: P.x, y0: P.y, x1: tx, y1: ty, t: 0, T: 40, o: K.ATGM, h: 10 }); this.sfx('bomb'); this.say('천검 → ' + (tg ? (tg.name || NAME[tg.k] || '표적') : '적 무리'), true); if (P.am3 <= 0) P.rl3 = K.LAH_ATGM_RELOAD; }
+    } else if (P.w === 'chunmoo') {      // 130mm 로켓은 조준점 둘레에 흩어지고, 239mm 유도탄은 조준점에 떨어진다. 두 탄은 따로 다시 싣는다
+      const dist = this.gunCar(inp, d, K.CM_SP), lx = P.x - Math.cos(P.hd) * 4, ly = P.y - Math.sin(P.hd) * 4;
+      if (P.rl1 > 0 && --P.rl1 === 0) { P.am1 = K.CM_MAG; this.say('130mm 로켓을 다시 실었다.', true); }
+      if (P.rl2 > 0 && --P.rl2 === 0) { P.am2 = K.CM_G; this.say('239mm 유도탄을 다시 실었다.', true); }
+      if (inp.a && P.cd1 <= 0 && !P.rl1) { if (dist < K.CM_MIN) this.say('너무 가깝다.', true); else { P.cd1 = K.CM_CD; P.fire = 6; P.am1--; const a = r() * 6.2832, q = Math.sqrt(r()) * K.CM_SPREAD; this.pr.push({ k: 'rocket', x0: lx, y0: ly, x1: P.ax + Math.cos(a) * q, y1: P.ay + Math.sin(a) * q, t: 0, T: 26 + dist * 0.06, o: K.R130, h: 22 + dist * 0.1 }); this.sfx('shot'); this.shake = Math.max(this.shake, 0.8); if (P.am1 <= 0) { P.rl1 = K.CM_RELOAD; this.say('130mm 로켓 40발을 다 쐈다. 다시 싣는다.', true); } } }
+      if (inp.b && P.cd2 <= 0 && !P.rl2) { if (dist < K.CM_MIN) this.say('너무 가깝다.', true); else { P.cd2 = K.CM_GCD; P.fire = 8; P.am2--; this.pr.push({ k: 'atgm', x0: lx, y0: ly, x1: P.ax, y1: P.ay, t: 0, T: 34 + dist * 0.06, o: K.R239, h: 34 + dist * 0.12 }); this.sfx('bomb'); this.shake = Math.max(this.shake, 1.5); if (P.am2 <= 0) { P.rl2 = K.CM_GRELOAD; this.say('239mm 유도탄 12발을 다 쐈다. 다시 싣는다.', true); } } }
+    } else if (P.w === 'bigyeok') {      // 120mm 박격포: 높이 올라갔다가 떨어진다. 여덟 발을 쏘면 잠깐 쉰다
+      const dist = this.gunCar(inp, d, K.BG_SP);
+      if (P.rl1 > 0) { if (--P.rl1 === 0) P.am1 = K.BG_BURST; }
+      else if (inp.a && P.cd1 <= 0) { if (dist < K.BG_MIN) this.say('너무 가깝다. 기관총을 쓴다.', true); else { P.cd1 = K.BG_CD; P.fire = 6; P.am1--; this.pr.push({ k: 'shell', x0: P.x - Math.cos(P.hd) * 3, y0: P.y - Math.sin(P.hd) * 3, x1: P.ax + (r() - 0.5) * 7, y1: P.ay + (r() - 0.5) * 7, t: 0, T: 34 + dist * 0.05, o: K.MT, h: 60 + dist * 0.14 }); this.sfx('bomb'); this.shake = Math.max(this.shake, 1); if (P.am1 <= 0) P.rl1 = K.BG_REST; } }
+      if (inp.b && P.cd2 <= 0) { P.cd2 = 3; this.mg(P.x, P.y, P.td, K.MG_RANGE, 2); }
     } else if (P.off) {      // 지도 밖 바다의 함: 조준점만 옮긴다
       this.moveAim(inp);
       const fireM = (inp.spEdge || (!L.shipGun && inp.aEdge));
@@ -527,6 +551,24 @@
       if (t === 1800) { ev.jang = t; for (const e of this.ents) if (!e.dead && e.side === 1 && e.wet && e.grp === 1) e.gone = true; this.say('주사대장 장신의 전선들이 싸움을 피해 물러난다.'); }
       if (ev.jang && t === ev.jang + 300) this.say('구원일이 바다에 몸을 던졌다.');
       if (ev.land && !ev.hwang && t % 30 === 0) { let k = 0; for (let i = 0; i < this.n; i++) if (this.st[i] === 2 && this.sd[i] === 1 && this.tg[i] === 0 && this.x[i] > 330) { k++; break; } if (!k) { ev.hwang = 1; this.say('중군 황선신이 진해루 아래에서 싸우다 쓰러졌다.'); } }
+    } else if (si === 5) {
+      if (t === 240) this.say('보장왕이 연남산과 수령 98인을 보내 항복을 청했다.');
+      if (t === 560) this.say('연남건은 성문을 닫고 맞서 싸운다.');
+      const wallHp = this.wallFrac();
+      if (!ev.sortie && (t === 2700 || (t > 1500 && wallHp < 0.8))) {
+        ev.sortie = 1; this.say('연남건이 군사를 성 밖으로 내보낸다.');
+        this.F1goal = [this.cell(L.sortie.gx, L.sortie.gy)]; this.F[1] = flow(L, this.F1goal, 1); let k = 0;
+        for (let i = 0; i < this.n; i++) if (this.st[i] === 2 && this.tg[i] === 1) { this.st[i] = 1; this.fl[i] = 1; this.ty[i] = 0; k++; } ev.sortieN = k;
+      }
+      if (ev.sortie === 1 && t % 30 === 0) { let alive = 0, out = 0; for (let i = 0; i < this.n; i++) if (this.st[i] === 1 && this.tg[i] === 1) { alive++; if (Math.hypot(this.x[i] - L.sortie.gx, this.y[i] - L.sortie.gy) < 44) out++; } if (!alive) { ev.sortie = 3; this.say('성 밖으로 나간 군사가 모두 쓰러졌다.'); } else if (out >= Math.max(1, alive * 0.5)) { ev.sortie = 2; this.say('성 밖으로 나간 군사가 당군의 진영 앞까지 밀고 나갔다.'); } }
+      if (this.rout) return;
+      if (t === 8400) this.say('군사를 맡은 승려 신성이 몰래 당군과 내통한다.');
+      if (t === 10800) {
+        const s = L.structs[L.openGate];
+        if (!s.dead) { for (const c of s.cells) { L.sid[c] = 0; L.ter[c] = T.IN; } s.cells = []; s.open = true; this.dirty = true; for (let i = 0; i < this.n; i++) if (this.st[i] && this.ps[i] === s.id) this.ps[i] = -1; }
+        ev.open = 1; this.say('신성이 성문을 열었다. 적이 성 안으로 밀려든다.');
+      }
+      if (t === 11700) { this.aFire = 0.5; this.say('당군이 성에 올라 북을 치고 불을 지른다.'); }
     } else if (si === 3) {
       if (t === 2400 && !ev.ss) {      // 성을 에워싼 기병 가운데 쌍령 쪽 무리가 갈라져 나간다 (수는 게임 값)
         ev.ss = 1; const want = Math.round(3000 * this.scale / 100), cand = []; this.F3goal = [this.cell(L.ssang.gx, L.ssang.gy)]; this.F[3] = flow(L, this.F3goal, 0);
@@ -606,7 +648,8 @@
     if (!g.ap || g.t % 40 === 0) {
       let tg = null;
       if (g.S.sea) { let bd = 1e9; const k = g.keepE || P; for (const e of g.ents) { if (e.dead || e.side !== 0) continue; const d = Math.hypot(e.x - k.x, e.y - k.y) + (P.aim ? 0 : Math.hypot(e.x - P.x, e.y - P.y) * 0.5); if (d < bd) { bd = d; tg = [e.x, e.y, 1]; } } }
-      else { const clear = P.aim ? (P.off ? 44 : P.shell ? 42 : 26) : P.w === 'k2' ? 26 : 16, kx = g.keepS ? g.keepS.x : P.x, ky = g.keepS ? g.keepS.y : P.y; tg = P.aim ? g.densest(kx, ky, 1300, clear) : (g.densest(P.x, P.y, 200, clear) || g.densest(kx, ky, 1300, clear)); if (g.ev.ss === 1 && g.t % 80 === 0) { let sx = 0, sy = 0, sn = 0; for (let i = 0; i < g.n; i += 7) if (g.st[i] && g.tg[i] === 9) { sx += g.x[i]; sy += g.y[i]; sn++; } if (sn > 20 && sx / sn < 860) tg = [sx / sn + 30, sy / sn]; } }
+      else { const clear = P.aim ? (P.w === 'chunmoo' ? 57 : P.w === 'bigyeok' ? 19 : P.off ? 44 : P.shell ? 42 : 26) : P.w === 'k2' ? 26 : 16, kx = g.keepS ? g.keepS.x : P.x, ky = g.keepS ? g.keepS.y : P.y; const nw = P.w === 'chunmoo' || P.w === 'bigyeok'; tg = P.aim ? g.densest(kx, ky, 1300, clear, nw ? clear : 0) : (g.densest(P.x, P.y, 200, clear) || g.densest(kx, ky, 1300, clear)); if (P.w === 'chunmoo' && P.aim) { A.gd = !!P.rl1 || !tg || tg[2] < 8; if (A.gd) tg = g.densest(kx, ky, 1300, 38, 40) || tg || g.densest(kx, ky, 1300, 16, 40); } /* 로켓을 흩을 넓은 자리가 없으면 유도탄으로 성벽 가까운 적을 친다 */ if (g.ev.ss === 1 && g.t % 80 === 0) { let sx = 0, sy = 0, sn = 0; for (let i = 0; i < g.n; i += 7) if (g.st[i] && g.tg[i] === 9) { sx += g.x[i]; sy += g.y[i]; sn++; } if (sn > 20 && sx / sn < 860) tg = [sx / sn + 30, sy / sn]; }
+        if (P.w === 'bigyeok') { A.mgm = false; A.back = false; if (!P.aim) { A.back = !!g.densest(kx, ky, 1300, 19, 19); tg = g.densest(P.x, P.y, 110, 0) || g.densest(kx, ky, 1300, 0); } else if (!tg) { tg = g.densest(P.x, P.y, 110, 0) || g.densest(kx, ky, 1300, 0); A.mgm = !!tg; A.dodge = 0; } } }      // 박격포를 떨어뜨릴 자리가 없으면 다가가 기관총으로 성벽에 붙은 적을 쏜다
       g.apClose = false; if ((!tg || (P.w === 'lah' && tg[2] < 14)) && !P.aim && !g.S.sea) { const t2 = g.densest(g.keepS ? g.keepS.x : P.x, g.keepS ? g.keepS.y : P.y, 1300, 0); if (t2 && (!tg || t2[2] > tg[2] * 2)) { tg = t2; g.apClose = true; } }      // 성벽에 붙은 적만 남으면 폭발하는 탄을 아끼고 다가간다
       if (g.kills !== A.lk) { A.lk = g.kills; A.idle = 0; } else if ((A.idle = (A.idle || 0) + 40) >= 400 && !P.aim && !P.off) { A.idle = 0; A.stick = 99; A.dodge = 90; A.dd = (g.r() * 8) | 0; }      // 한참 성과가 없으면 자리를 옮기고 표적을 다시 고른다
       let held = false;      // 지금 표적이 새로 고른 곳에 크게 뒤지지 않으면 그대로 겨눈다 (두 표적 사이를 오가지 않게)
@@ -625,7 +668,7 @@
       if (!A.nav) { A.ram = P.w === 'k2' && dist < 40 && dist > 4 && A.idle >= 80; const nr = A.ram ? 6 : near * 0.5; if (Math.abs(dx) > nr) { o.l = dx < 0; o.r = dx > 0; } if (Math.abs(dy) > nr) { o.u = dy < 0; o.d = dy > 0; } }      // 쏴도 줄지 않는 코앞의 적은 궤도로 밟는다
       if (o.l || o.r || o.u || o.d) A.req = (A.req || 0) + 1;
     }
-    if (P.aim) { o.a = dist < 14 && !!g.ap[2]; o.aEdge = o.a && g.t % 50 === 0; o.spEdge = P.off ? (o.a && g.t % 120 === 0) : (P.w === 'k9' && P.shell === 0 && g.t > 30 && g.t < 34); }
+    if (P.aim) { o.a = dist < 14 && !!g.ap[2]; if (P.w === 'chunmoo') { o.b = o.a && (A.gd || g.ap[2] >= 12); o.a = o.a && !A.gd; } o.aEdge = o.a && g.t % 50 === 0; o.spEdge = P.off ? (o.a && g.t % 120 === 0) : (P.w === 'k9' && P.shell === 0 && g.t > 30 && g.t < 34); }
     else {
       const fa = Math.atan2(dy, dx) - P.td, face = Math.abs(Math.atan2(Math.sin(fa), Math.cos(fa))) < (P.w === 'k2' ? Math.max(0.05, Math.min(0.5, 7 / (dist + 1))) : 0.5);      // 전차는 포탑을 잠근 채 쏘므로 가까울수록 넉넉히, 멀수록 꼭 맞춰 겨눈다
       o.a = P.w === 'ddg' ? true : dist < 240 && face && !!g.ap[2] && !A.ram; o.b = P.w === 'ddg' ? true : dist < 150 && face && !!g.ap[2] && !A.ram;
@@ -646,6 +689,7 @@
         }
       } else if (P.w !== 'ddg' && dist < near && !o.l && !o.r && !o.u && !o.d && !face) { A.fo = true; o.r = dx > 0; o.l = dx < 0; o.d = dy > 0; o.u = dy < 0; }
     }
+    if (P.w === 'bigyeok') { const pd = Math.hypot(g.ap[0] - P.x, g.ap[1] - P.y); if (!P.aim) { o.a = o.b = false; o.selEdge = (A.back || pd < 80 || (pd < 112 && A.dodge > 0) || !g.ap[2]) && g.t % 20 === 1; if (o.selEdge) A.dodge = 0; } else if (A.mgm) { o.a = o.aEdge = false; o.b = pd < 116 && Math.hypot(g.ap[0] - P.ax, g.ap[1] - P.ay) < 14; o.selEdge = pd >= 116 && g.t % 20 === 1; } }
     if (P.w === 'k2') {      // 전차는 가려는 쪽으로 차체를 돌린 뒤 나아간다
       const wx = (o.r ? 1 : 0) - (o.l ? 1 : 0), wy = (o.d ? 1 : 0) - (o.u ? 1 : 0); o.l = o.r = o.u = o.d = false;
       if (wx || wy) { const exact = A.fo || (!A.nav && A.dodge <= 0 && !A.blk); let da = (exact ? Math.atan2(dy, dx) : Math.atan2(wy, wx)) - P.hd; while (da > PI) da -= 2 * PI; while (da < -PI) da += 2 * PI; if (da > 0.02) o.r = true; else if (da < -0.02) o.l = true; if (!A.fo && Math.abs(da) < 0.7) { o.u = true; A.fw = (A.fw || 0) + 1; } }
