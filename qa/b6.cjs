@@ -12,7 +12,7 @@ const { chromium } = require('/home/user/node_modules/playwright');
     const r = await pg.evaluate(() => { const a = performance.now(); for (let i = 0; i < 120; i++) window.advanceTime(16.7); return (performance.now() - a) / 120; });
     console.log(`stage ${s} weapon ${w}: step+draw ${r.toFixed(2)} ms/frame`);
   }
-  // 2) 직접 조작: 출전 → 전장 1 → 무기 1 → 전투, 메뉴, 저장, 불러오기
+  // 2) 직접 조작: 출전 → 전장 1 → 전투장비 1 → 전투, 메뉴, 저장, 불러오기
   await pg.goto('file://' + __dirname + '/../dist/index.html?debug=1');
   await pg.waitForFunction(() => document.body.classList.contains('ready'), null, { timeout: 60000 });
   const adv = ms => pg.evaluate(ms => window.advanceTime(ms), ms); const T = () => pg.evaluate(() => JSON.parse(window.render_game_to_text()));

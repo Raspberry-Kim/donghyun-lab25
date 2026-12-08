@@ -1,4 +1,4 @@
-// node qa/menu.cjs — 전장 고르기(5칸)·무기 고르기 화면을 본래 해상도로 저장한다
+// node qa/menu.cjs — 전장 고르기(5칸)·전투장비 고르기 화면을 본래 해상도로 저장한다
 const { chromium } = require('/home/user/node_modules/playwright'); const fs = require('fs');
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1280, height: 900 } });

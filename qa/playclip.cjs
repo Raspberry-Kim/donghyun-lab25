@@ -16,7 +16,7 @@ const FILE = process.env.FILE || (__dirname + '/../index.html');
     if (fs) { await pg.click('#full'); await pg.waitForTimeout(400); }
     for (const si of [0, 3, 1]) {
       await pg.evaluate(si => { window.__donghyunret.toPick(si); }, si); await adv(200);
-      await pg.keyboard.press('KeyX'); await adv(300); await m('무기 ' + si);
+      await pg.keyboard.press('KeyX'); await adv(300); await m('전투장비 ' + si);
       await pg.keyboard.press('KeyX'); for (let i = 0; i < 40; i++) { await adv(200); if (await pg.evaluate(() => window.__donghyunret.A.scr === 'game')) break; }
       await pg.keyboard.press('KeyX'); await adv(400); await pg.waitForTimeout(150); await m('싸움 시작 ' + si);
       for (const k of ['ArrowRight', 'ArrowDown', 'Space', 'ArrowUp', 'ArrowLeft', 'KeyZ', 'KeyC', 'ShiftLeft']) { await pg.keyboard.down(k); await adv(500); await pg.keyboard.up(k); }
