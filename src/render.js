@@ -171,9 +171,13 @@
       stamp(['...#...', '...#...', '..###..', '.#####.', '..ooo..', '..###..', '.#####.', '..###..'], 3, FL),
       stamp(['...#.....', '...#.....', '..###....', '.#####...', '..ooo..+.', '..###...+', '.#####..+', '..###..+.'], 3, ['..+.+....', '...+.....']),
       stamp(['....#......', '....#......', '...###.....', '..#####....', '...ooo..##.', '...###.###.'].concat(HORSE), 4, HL)],
+    t: [      // 나당 연합군: 둥근 투구에 목가리개, 창을 세운 보병
+      stamp(['......#', '..##..#', '.####.#', '#ooo#.#', '.###..#', '#####.#', '.###..#'], 2, ['.+.+..#', '..+...#']),
+      stamp(['..##.....', '.####....', '#ooo#..+.', '.###....+', '#####...+', '.###...+.'], 2, ['.+.+.....', '..+......']),
+      stamp(['...##......', '..####.....', '.#ooo#..##.', '..###..###.'].concat(HORSE), 4, HL)],
     a: stamp(['..###..', '..###..', '#######', '..ooo..', '.#ooo#.', '.#ooo#.', '.#ooo#.'], 3, FL)      // 조선군: 갓과 흰 옷
   };
-  DS.HAT = { '몽골군': 'm', '일본군': 'j', '일본 수군': 'j', '청군': 'q' };
+  DS.HAT = { '몽골군': 'm', '일본군': 'j', '일본 수군': 'j', '청군': 'q', '나당 연합군': 't' };
   const hexU32 = h => { const v = parseInt(h.slice(1), 16); return (0xff000000 | ((v & 0xff) << 16) | (v & 0xff00) | (v >> 16)) >>> 0; };
   /* 병사 한 명 한 명을 점으로 찍는다 */
   R.soldiers = function (g, cx, cy) {
@@ -239,11 +243,11 @@
 
   R.vehicle = function (g, cx, cy) {
     const P = g.P, t = g.t, x = P.x - cx, y = P.y - cy, c = this.c, jr = this.jr, st = P.stun > 0, jx = st ? (jr() - 0.5) * 0.6 : 0;
-    if (P.w === 'k9' || P.w === 'k2') {
-      const h = P.w + 'h', tu = P.w + 't', rc = P.fire * 0.35;
+    if (P.w === 'k9' || P.w === 'k2' || P.w === 'chunmoo' || P.w === 'bigyeok') {
+      const h = P.w + 'h', tu = P.w + 't', rc = P.w === 'chunmoo' ? 0 : P.fire * 0.35, bk = P.w === 'k9' ? 2 : P.w === 'chunmoo' ? 4 : P.w === 'bigyeok' ? 3 : 0, bd = P.w === 'chunmoo' ? 5 : P.w === 'bigyeok' ? 9 : 20;
       this.spr(h, x + jx, y, P.hd, 1, 1, P.mv ? (t >> 2) : 0);
-      this.spr(tu, x + jx - Math.cos(P.td) * rc - Math.cos(P.hd) * (P.w === 'k9' ? 2 : 0), y - Math.sin(P.td) * rc - Math.sin(P.hd) * (P.w === 'k9' ? 2 : 0), P.td, 1, 1, 0);
-      if (P.fire > 4) this.spr('burst', x + Math.cos(P.td) * 20, y + Math.sin(P.td) * 20, t, 0.36, 0.36, t);
+      this.spr(tu, x + jx - Math.cos(P.td) * rc - Math.cos(P.hd) * bk, y - Math.sin(P.td) * rc - Math.sin(P.hd) * bk, P.td, 1, 1, 0);
+      if (P.fire > 4) this.spr('burst', x - Math.cos(P.hd) * bk + Math.cos(P.td) * bd, y - Math.sin(P.hd) * bk + Math.sin(P.td) * bd, t, 0.36, 0.36, t);
     } else if (P.w === 'ddg') {
       if (P.v > 0.1) for (let k = 0; k < 4; k++) { const d = 30 + k * 9 + (t % 9), w = 4 + k * 2.4; this.stroke([[x - Math.cos(P.hd) * d - Math.sin(P.hd) * w, y - Math.sin(P.hd) * d + Math.cos(P.hd) * w], [x - Math.cos(P.hd) * (d + 6) - Math.sin(P.hd) * (w + 1.6), y - Math.sin(P.hd) * (d + 6) + Math.cos(P.hd) * (w + 1.6)]], 0.45, 0.4 - k * 0.08); this.stroke([[x - Math.cos(P.hd) * d + Math.sin(P.hd) * w, y - Math.sin(P.hd) * d - Math.cos(P.hd) * w], [x - Math.cos(P.hd) * (d + 6) + Math.sin(P.hd) * (w + 1.6), y - Math.sin(P.hd) * (d + 6) - Math.cos(P.hd) * (w + 1.6)]], 0.45, 0.4 - k * 0.08); }
       this.spr('ddg', x + jx, y, P.hd, 1, 1, t >> 4);
@@ -261,11 +265,11 @@
     const P = g.P, t = g.t, c = this.c;
     if (g.mode !== 'play') return;
     if (P.aim) {
-      const r = P.w === 'k9' ? (P.shell ? K.DP.r : K.HE.r) : P.off ? (g.L.shipGun ? K.G5.r : K.MSL.r) : K.G5.r, x = P.ax - cx, y = P.ay - cy;
+      const r = P.w === 'k9' ? (P.shell ? K.DP.r : K.HE.r) : P.w === 'chunmoo' ? K.CM_SPREAD + K.R130.r : P.w === 'bigyeok' ? K.MT.r : P.off ? (g.L.shipGun ? K.G5.r : K.MSL.r) : K.G5.r, x = P.ax - cx, y = P.ay - cy;
       c.setLineDash([3 * S, 2.4 * S]); this.ring(x, y, r, 0.55, 0.6, (t >> 4) & 3); c.setLineDash([]);
-      if (P.off) this.ring(x, y, K.MSL.r, 0.35, 0.3, 2);
+      if (P.off) this.ring(x, y, K.MSL.r, 0.35, 0.3, 2); else if (P.w === 'chunmoo') this.ring(x, y, K.R239.r, 0.35, 0.3, 2);
       this.stroke([[x - 5, y], [x - 1.6, y]], 0.8, 0.95); this.stroke([[x + 1.6, y], [x + 5, y]], 0.8, 0.95); this.stroke([[x, y - 5], [x, y - 1.6]], 0.8, 0.95); this.stroke([[x, y + 1.6], [x, y + 5]], 0.8, 0.95);
-      if (P.w === 'k9' && Math.hypot(P.ax - P.x, P.ay - P.y) < 34) this.text('너무 가깝다', x, y - r - 5, 8, 'center', 0.9);
+      if (Math.hypot(P.ax - P.x, P.ay - P.y) < (P.w === 'k9' ? 34 : P.w === 'chunmoo' ? K.CM_MIN : P.w === 'bigyeok' ? K.BG_MIN : 0)) this.text('너무 가깝다', x, y - r - 5, 8, 'center', 0.9);
     } else if (P.w === 'k2') { const x = P.x - cx, y = P.y - cy; c.setLineDash([1.5 * S, 4 * S]); this.stroke([[x + Math.cos(P.td) * 24, y + Math.sin(P.td) * 24], [x + Math.cos(P.td) * 110, y + Math.sin(P.td) * 110]], 0.4, 0.4); c.setLineDash([]); }
     else if (P.w === 'lah') { const x = P.x - cx + Math.cos(P.hd) * 120, y = P.y - cy + Math.sin(P.hd) * 120; this.ring(x, y, 5, 0.5, 0.5, 1); this.stroke([[x - 2, y], [x + 2, y]], 0.5, 0.7); this.stroke([[x, y - 2], [x, y + 2]], 0.5, 0.7); }
     else if (P.w === 'ddg' && P.lock) { const x = P.ax - cx, y = P.ay - cy, q = 7 + Math.sin(t * 0.2); [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(d => this.stroke([[x + d[0] * q, y + d[1] * (q - 3)], [x + d[0] * q, y + d[1] * q], [x + d[0] * (q - 3), y + d[1] * q]], 0.6, 0.85)); }
@@ -324,6 +328,8 @@
     if (P.stun) return '정비 중';
     if (P.w === 'k9') return (P.shell ? '확산탄 ' : '고폭탄 ') + (P.rl1 ? '싣는 중' : P.am1) + ' · ' + (P.aim ? '조준' : '기동');
     if (P.w === 'k2') return '120mm · 지능탄 ' + P.am3;
+    if (P.w === 'chunmoo') return '로켓 ' + (P.rl1 ? '싣는 중' : P.am1) + ' · 유도탄 ' + (P.rl2 ? '싣는 중' : P.am2) + (P.aim ? '' : ' · 기동');
+    if (P.w === 'bigyeok') return '박격포 ' + (P.rl1 ? '쉼' : P.am1) + ' · ' + (P.aim ? '조준' : '기동');
     if (P.w === 'lah') return '로켓 ' + (P.rl2 ? '채우는 중' : P.am2) + ' · 천검 ' + (P.rl3 ? '다는 중' : P.am3);
     if (P.off) return (g.L.shipGun ? '함포 · ' : '') + '유도탄 ' + P.am3 + ' · 지도 밖 바다';
     return '유도탄 ' + P.am3 + ' · ' + (P.aim ? '조준' : '조타');
@@ -378,12 +384,10 @@
   R.fit = function (txt, x, y, px, wmax, align, alpha) {      // 폭에 맞게 글자를 줄여 쓴다
     const c = this.c; c.font = '700 ' + Math.round(px * S) + 'px ' + DS.FONT; const w = c.measureText(txt).width / S; this.text(txt, x, y, w > wmax ? Math.max(5.5, px * wmax / w) : px, align, alpha);
   };
-  R.menuStage = function (sel, t, done) {      // 전장 다섯. 누를 수 있는 자리를 돌려준다
+  R.menuStage = function (sel, t, done) {      // 전장 여섯. 누를 수 있는 자리를 돌려준다
     const c = this.c; c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(this.paper, 0, 0);
     this.text('전장 고르기', W / 2, 17, 17, 'center'); this.stroke([[150, 28], [200, 29.4], [250, 27.6]], 0.7, 0.6);
-    const N = DS.STAGES.length, rects = [], gap = 4, cw = Math.floor((W - 12 - gap * (N - 1)) / N), x0 = (W - (cw * N + gap * (N - 1))) / 2, y0 = 36, ch = 158, KA = ['gwana0', 'chok0', 'flag', 'haeng0', 'gate0'], tw = cw - 8;
-    c.font = '700 ' + Math.round(8 * S) + 'px ' + DS.FONT;      // 추천 전투장비 줄은 가장 긴 이름에 맞춘 한 가지 크기로 쓴다
-    const recPx = Math.min(...DS.STAGES.map(q => { const w = c.measureText('추천 전투장비 · ' + DS.WEAPONS[q.rec].short).width / S; return w > tw ? Math.max(5.5, 8 * tw / w) : 8; }));
+    const N = DS.STAGES.length, rects = [], gap = 4, cw = Math.floor((W - 12 - gap * (N - 1)) / N), x0 = (W - (cw * N + gap * (N - 1))) / 2, y0 = 36, ch = 158, KA = ['gwana0', 'chok0', 'flag', 'haeng0', 'gate0', 'gung0'], tw = cw - 8;
     DS.STAGES.forEach((s, i) => {
       const x = x0 + i * (cw + gap), on = i === sel, mx = x + cw / 2; rects.push([x, y0, cw, ch]);
       this.box(x, y0, cw, ch, 20 + i, on ? 1.3 : 0.6, on ? 0.95 : 0.5, on ? 0.55 : 0.2);
@@ -398,7 +402,7 @@
       this.stroke([[x + 10, y0 + 93], [x + cw - 10, y0 + 93.6]], 0.4, 0.4);
       this.text(s.foe, mx, y0 + 102, 9, 'center', 0.9); this.fit(fmt(s.enemy) + s.unit, mx, y0 + 114, 13, tw, 'center');
       this.fit('아군 ' + fmt(s.ally) + s.unit, mx, y0 + 127, 8.5, tw, 'center', 0.85);
-      this.text('추천 전투장비 · ' + DS.WEAPONS[s.rec].short, mx, y0 + 139, recPx, 'center', 0.8);
+      this.text('추천 전투장비', mx, y0 + 138, 7.5, 'center', 0.8); this.text(DS.WEAPONS[s.rec].short, mx, y0 + 147.4, 8.5, 'center', 0.9);
       if (done && done[i]) { this.ring(x + cw - 12, y0 + 12, 7.6, 0.9, 0.85, i); this.text('승', x + cw - 12, y0 + 12.4, 9, 'center'); }
       this.text(String(i + 1), x + 8, y0 + 9, 9, 'center', 0.6);
     });
@@ -408,21 +412,21 @@
   R.menuWeapon = function (si, sel, t) {
     const c = this.c, s = DS.STAGES[si]; c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(this.paper, 0, 0);
     this.text(s.name + ' — 전투장비 고르기', W / 2, 17, 17, 'center'); this.stroke([[130, 28], [200, 29.4], [270, 27.6]], 0.7, 0.6);
-    const rects = [], cw = 92, gap = 5, x0 = (W - (cw * 4 + gap * 3)) / 2, y0 = 36, ch = 158, PA = ['pk9', 'pk2', 'pddg', 'plah'];
+    const rects = [], NC = 3, gap = 5, cw = Math.floor((W - 12 - gap * (NC - 1)) / NC), x0 = (W - (cw * NC + gap * (NC - 1))) / 2, y0 = 34, ch = 78, PA = ['pk9', 'pk2', 'pddg', 'plah', 'pchunmoo', 'pbigyeok'];      // 여섯 장을 세 장씩 두 줄로 놓는다
     DS.WEAPONS.forEach((w, i) => {
-      const x = x0 + i * (cw + gap), on = i === sel, off = w.key === 'ddg' && !s.sea && !s.strait, bad = s.sea && (w.key === 'k9' || w.key === 'k2'); rects.push([x, y0, cw, ch]);
-      this.box(x, y0, cw, ch, 60 + i, on ? 1.3 : 0.6, on ? 0.95 : 0.5, on ? 0.55 : 0.2);
-      if (on) this.box(x - 1.6, y0 - 1.6, cw + 3.2, ch + 3.2, 80 + i + ((t >> 4) & 1), 0.6, 0.6);
-      this.spr(PA[i], x + cw / 2, y0 + 26 + (on ? Math.sin(t * 0.08) * 0.8 : 0), 0, 0.8, 0.8, 0, on ? 1 : 0.65);
-      this.text(w.name, x + cw / 2, y0 + 56, w.name.length > 6 ? 10.5 : 13, 'center', on ? 1 : 0.75); this.text(w.kind, x + cw / 2, y0 + 68, 8, 'center', 0.75);
-      BAR.forEach((b, k) => { this.text(b, x + 9, y0 + 80 + k * 9, 7.5, 'left', 0.8); for (let q = 0; q < 3; q++) { c.globalAlpha = q < w.bars[k] ? 0.8 : 0.16; c.fillStyle = DS.INK; c.fillRect((x + 40 + q * 14) * S, (y0 + 77.6 + k * 9) * S, 12 * S, 4.6 * S); } c.globalAlpha = 1; });
-      this.text('X ' + w.main, x + cw / 2, y0 + 110, 7.5, 'center', 0.9); this.text('Z ' + w.sub, x + cw / 2, y0 + 119.6, 7.5, 'center', 0.9);
-      this.text('C ' + w.sel + (w.sp !== '—' ? '' : ''), x + cw / 2, y0 + 129.2, 7.5, 'center', 0.9); if (w.sp !== '—') this.text('Shift ' + w.sp, x + cw / 2, y0 + 138.8, 7.2, 'center', 0.9);
-      if (s.rec === i) { this.ring(x + cw - 13, y0 + 13, 8.4, 0.9, 0.85, i); this.text('추천', x + cw - 13, y0 + 13.4, 7, 'center'); }
-      if (off) this.text('지도 밖 바다에서 쏜다', x + cw / 2, y0 + 150, 7.5, 'center', 0.95); else if (bad) this.text('섬 기슭에서 쏜다', x + cw / 2, y0 + 150, 7.5, 'center', 0.95);
-      this.text(String(i + 1), x + 8, y0 + 9, 9, 'center', 0.6);
+      const x = x0 + (i % NC) * (cw + gap), y = y0 + ((i / NC) | 0) * (ch + 4), on = i === sel, off = w.key === 'ddg' && !s.sea && !s.strait, bad = s.sea && w.key !== 'ddg' && w.key !== 'lah', lx = x + 34, rx = x + 72; rects.push([x, y, cw, ch]);
+      this.box(x, y, cw, ch, 60 + i, on ? 1.3 : 0.6, on ? 0.95 : 0.5, on ? 0.55 : 0.2);
+      if (on) this.box(x - 1.6, y - 1.6, cw + 3.2, ch + 3.2, 80 + i + ((t >> 4) & 1), 0.6, 0.6);
+      this.spr(PA[i], lx, y + 21 + (on ? Math.sin(t * 0.08) * 0.6 : 0), 0, 0.52, 0.52, 0, on ? 1 : 0.65);
+      this.fit(w.name, lx, y + 43, 11.5, 56, 'center', on ? 1 : 0.75); this.text(w.kind, lx, y + 53, 7.5, 'center', 0.75);
+      BAR.forEach((b, k) => { this.text(b, rx, y + 26 + k * 8.4, 7, 'left', 0.8); for (let q = 0; q < 3; q++) { c.globalAlpha = q < w.bars[k] ? 0.8 : 0.16; c.fillStyle = DS.INK; c.fillRect((rx + 24 + q * 9) * S, (y + 23.8 + k * 8.4) * S, 7.6 * S, 4.2 * S); } c.globalAlpha = 1; });
+      this.fit('X ' + w.main + ' · Z ' + w.sub, x + cw / 2, y + 61.4, 7.2, cw - 10, 'center', 0.9);
+      this.fit('C ' + w.sel + (w.sp !== '—' ? ' · Shift ' + w.sp : ''), x + cw / 2, y + 70.4, 7.2, cw - 10, 'center', 0.9);
+      if (s.rec === i) { this.ring(x + cw - 13, y + 12, 8.4, 0.9, 0.85, i); this.text('추천', x + cw - 13, y + 12.4, 7, 'center'); }
+      if (off || bad) this.fit(off ? '지도 밖 바다에서 쏜다' : '섬 기슭에서 쏜다', rx + 24, y + 51, 7, 50, 'center', 0.95);
+      this.text(String(i + 1), x + 8, y + 9, 9, 'center', 0.6);
     });
-    this.text(DS.touch ? '카드를 누르면 고르고, 한 번 더 누르면 나선다 · B 뒤로' : '← → 고르기 · X 또는 Enter 정하기 · Z 뒤로', W / 2, 206, 9.5, 'center', 0.9);
+    this.text(DS.touch ? '카드를 누르면 고르고, 한 번 더 누르면 나선다 · B 뒤로' : '방향키 고르기 · X 또는 Enter 정하기 · Z 뒤로', W / 2, 206, 9.5, 'center', 0.9);
     return rects;
   };
 

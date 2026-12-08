@@ -1,14 +1,14 @@
-// node qa/drawall.cjs [stage weapon] — 틱마다 그리면서 싸움을 끝까지 돌려, 그리다 멈춘 곳(예외)과 캔버스 상태 누수를 찾는다
+// [SCALE=10] node qa/drawall.cjs [stage weapon] — 틱마다 그리면서 싸움을 끝까지 돌려, 그리다 멈춘 곳(예외)과 캔버스 상태 누수를 찾는다
 const { chromium } = require('/home/user/node_modules/playwright');
 const only = process.argv.slice(2).map(Number);
 (async () => {
   const b = await chromium.launch(); let bad = 0;
-  const jobs = only.length ? [only] : [[1, 1], [2, 2], [3, 3], [4, 4], [5, 3]];
+  const jobs = only.length ? [only] : [[1, 1], [2, 2], [3, 3], [4, 4], [5, 3], [6, 5], [6, 6]];
   for (const [si, wi] of jobs) {
     const pg = await b.newPage({ viewport: { width: 1280, height: 900 } });
     pg.on('pageerror', e => console.log('  PAGEERR', e.message));
     await pg.addInitScript(() => { const P = CanvasRenderingContext2D.prototype, s = P.save, r = P.restore; window.__depth = new WeakMap(); P.save = function () { window.__depth.set(this, (window.__depth.get(this) || 0) + 1); return s.call(this); }; P.restore = function () { window.__depth.set(this, (window.__depth.get(this) || 0) - 1); return r.call(this); }; });
-    await pg.goto('file://' + __dirname + `/../index.html?debug=1&auto=1&stage=${si}&weapon=${wi}&seed=${process.env.SEED || 7}`);
+    await pg.goto('file://' + __dirname + `/../index.html?debug=1&auto=1&stage=${si}&weapon=${wi}&seed=${process.env.SEED || 7}&scale=${process.env.SCALE || 100}`);
     await pg.waitForFunction(() => document.body.classList.contains('ready'), null, { timeout: 60000 });
     for (let i = 0; i < 60; i++) { await pg.evaluate(() => window.advanceTime(200)); if (await pg.evaluate(() => window.__donghyunret.A.scr === 'game')) break; }
     let total = 0, errs = [], end = null;

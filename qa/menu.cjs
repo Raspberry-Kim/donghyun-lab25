@@ -1,4 +1,4 @@
-// node qa/menu.cjs — 전장 고르기(5칸)·전투장비 고르기 화면을 본래 해상도로 저장한다
+// node qa/menu.cjs — 전장 고르기(6칸)·전투장비 고르기 화면을 본래 해상도로 저장한다
 const { chromium } = require('/home/user/node_modules/playwright'); const fs = require('fs');
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1280, height: 900 } });
@@ -10,7 +10,7 @@ const { chromium } = require('/home/user/node_modules/playwright'); const fs = r
   await pg.click('#run'); for (let i = 0; i < 30; i++) { await pg.evaluate(() => window.advanceTime(200)); if (await pg.evaluate(() => window.__donghyunret.A.scr === 'pickS')) break; }
   console.log(await pg.evaluate(() => window.__donghyunret.A.scr));
   await pg.evaluate(() => window.advanceTime(300)); await shot('m1-stage.png');
-  for (let i = 0; i < 4; i++) { await pg.keyboard.press('ArrowRight'); await pg.evaluate(() => window.advanceTime(100)); }
-  await shot('m2-stage5.png'); await pg.keyboard.press('KeyX'); await pg.evaluate(() => window.advanceTime(300)); await shot('m3-weapon5.png');
+  for (let i = 0; i < 5; i++) { await pg.keyboard.press('ArrowRight'); await pg.evaluate(() => window.advanceTime(100)); }
+  await shot('m2-stage6.png'); await pg.keyboard.press('KeyX'); await pg.evaluate(() => window.advanceTime(300)); await shot('m3-weapon6.png');
   console.log(errs.join('\n') || 'no errors'); await b.close();
 })();
