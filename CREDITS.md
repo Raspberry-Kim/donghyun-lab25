@@ -13,7 +13,7 @@
 
 - 게임 엔진(`src/game.js`): 네모 칸 지형과 길 찾기, 병사 한 명 한 명, 폭발과 성벽 피해, 무기 넷의 조작, 자동 조종.
 - 전장 다섯과 무기 넷(`src/level.js`), 그림(`src/art.js`), 화면(`src/render.js`), 동현랭 출전 규약과 예제(`src/examples.js`), 문서, 시험.
-- 그림 파일은 쓰지 않았다. 성벽, 망루, 누각, 목책, 군선, 무기, 폭발, 종이의 결은 쪽이 열릴 때 코드가 연필 선을 그어 만든다.
+- 그림 파일은 출전 준비 화면의 제목 한 장(`src/title.png`)이다. 그 밖의 성벽, 망루, 누각, 목책, 군선, 무기, 폭발, 종이의 결은 쪽이 열릴 때 코드가 연필 선을 그어 만든다.
 - 동현랭 실행기(`src/donghyun.js`)는 [동현랭 저장소](https://github.com/Raspberry-Kim/donghyun-lang)의 v1.55를 고치지 않고 썼다.
 - 다른 게임의 그림·음악·효과음·글·자료·코드는 쓰지 않았다.
 
@@ -33,7 +33,7 @@
 
 ## 글꼴
 
-검은고딕 Black Han Sans · Pretendard · 나눔고딕코딩 · 개구 Gaegu — SIL Open Font License 1.1 (`licenses/`). 게임 화면의 글은 손글씨 글꼴 Gaegu에서 쓰는 글자만 추려 담았다. ‘맅’은 검은고딕과 개구에 없는 글자라, 같은 글꼴의 ㄹ·ㅣ·ㅌ 윤곽을 모아 한 글자짜리 글꼴로 따로 만들었다(`fonts/DonghyunRit-*.woff2`, `licenses/DonghyunRit-NOTE.txt`).
+검은고딕 Black Han Sans · Pretendard · 나눔고딕코딩 · 개구 Gaegu — SIL Open Font License 1.1 (`licenses/`). 게임 화면의 글은 손글씨 글꼴 Gaegu에서 쓰는 글자만 추려 담았다. 출전 준비 화면의 제목은 글꼴이 아니라 만든 사람이 직접 쓴 글씨다. ‘맅’은 검은고딕과 개구에 없는 글자라, 같은 글꼴의 ㄹ·ㅣ·ㅌ 윤곽을 모아 한 글자짜리 글꼴로 따로 만들었다(`fonts/DonghyunRit-*.woff2`, `licenses/DonghyunRit-NOTE.txt`).
 
 ## 라이선스
 

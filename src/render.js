@@ -73,7 +73,8 @@
     if (!im) { this.text('동현맅', x, y, w / 3.1, 'center'); this.text('TM', x + w / 2 + 2, y - w / 9, 8, 'left', 0.88); return; }
     const h = w * im.height / im.width, c = this.c;
     this.text('TM', x + w / 2 + 3, y - h / 2 + 6, 8, 'left', 0.88);
-    c.globalAlpha = 0.92; c.drawImage(im, Math.round((x - w / 2) * S), Math.round((y - h / 2) * S), Math.round(w * S), Math.round(h * S)); c.globalAlpha = 1;
+    const dx = Math.round((x - w / 2) * S), dy = Math.round((y - h / 2) * S), dw = Math.round(w * S), dh = Math.round(h * S);
+    c.save(); c.shadowColor = DS.FILL; c.shadowBlur = 3 * S; c.globalAlpha = 0.92; c.drawImage(im, dx, dy, dw, dh); c.drawImage(im, dx, dy, dw, dh); c.restore();      // 글씨 둘레에 종이 색을 번지게 깔아 뒤 그림과 가른다
   };
   /* 연필로 두 번 그은 네모 */
   R.box = function (x, y, w, h, seed, lw, alpha, fill) {

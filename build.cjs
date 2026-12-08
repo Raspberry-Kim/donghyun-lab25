@@ -6,6 +6,10 @@ let css=src('style.css');
 for(const name of fs.readdirSync(path.join(root,'fonts')))
   css=css.replaceAll('./fonts/'+name,'data:font/woff2;base64,'+fs.readFileSync(path.join(root,'fonts',name)).toString('base64'));
 if(/\.\/fonts\//.test(css))throw new Error('묶지 못한 글꼴이 있다');
+// 게임 화면에 쓰는 글자가 추린 손글씨(Gaegu)에 모두 들었는지 본다. 빠지면 그 글자만 다른 글꼴로 나온다.
+{const have=new Set(fs.readFileSync(path.join(root,'fonts','Gaegu.subset.txt'),'utf8'));
+ const miss=new Set();for(const n of ['level.js','game.js','render.js','app.js','sketch.js'])for(const ch of src(n))if(ch.codePointAt(0)>=0x20&&!have.has(ch))miss.add(ch);
+ if(miss.size)throw new Error('추린 손글씨에 없는 글자: '+[...miss].join('')+' — tools/subset-font.py를 다시 돌린다');}
 const tp=path.join(root,'src','title.png');      // 출전 준비 화면 제목 그림. 없으면 글꼴로 쓴다
 const titlePng=fs.existsSync(tp)?'window.DS.TITLE_PNG="data:image/png;base64,'+fs.readFileSync(tp).toString('base64')+'";':'';
 const JS=['donghyun.js','sketch.js','art.js','level.js','game.js','render.js','input.js','sfx.js','petals.js','examples.js','gamepad.js','app.js'];
