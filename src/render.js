@@ -388,14 +388,14 @@
     const c = this.c; c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(this.paper, 0, 0);
     this.text('전장 고르기', W / 2, 17, 17, 'center'); this.stroke([[150, 28], [200, 29.4], [250, 27.6]], 0.7, 0.6);
     const N = DS.STAGES.length, rects = [], gap = 4, cw = Math.floor((W - 12 - gap * (N - 1)) / N), x0 = (W - (cw * N + gap * (N - 1))) / 2, y0 = 36, ch = 158, KA = ['gwana0', 'chok0', 'flag', 'haeng0', 'gate0', 'gung0'], tw = cw - 8;
-    DS.STAGES.forEach((s, i) => {
-      const x = x0 + i * (cw + gap), on = i === sel, mx = x + cw / 2; rects.push([x, y0, cw, ch]);
+    DS.ORDER.forEach((id, i) => {      // i는 놓인 차례, id는 전장 번호
+      const s = DS.STAGES[id], x = x0 + i * (cw + gap), on = i === sel, mx = x + cw / 2; rects.push([x, y0, cw, ch]);
       this.box(x, y0, cw, ch, 20 + i, on ? 1.3 : 0.6, on ? 0.95 : 0.5, on ? 0.55 : 0.2);
       if (on) this.box(x - 1.6, y0 - 1.6, cw + 3.2, ch + 3.2, 40 + i + ((t >> 4) & 1), 0.6, 0.6);
       const wave = (wx, wy, n) => { for (let k = 0; k < n; k++) this.stroke([[wx + k * 11, wy + (k & 1) * 3], [wx + 4 + k * 11, wy - 1.4 + (k & 1) * 3], [wx + 8 + k * 11, wy + (k & 1) * 3]], 0.4, 0.4); };
       if (s.sea) { wave(x + 9, y0 + 44, Math.floor((cw - 14) / 11)); this.spr('flag', mx, y0 + 30, -0.08, 1.5, 1.5, 0, on ? 1 : 0.7); this.spr('seki', x + 14, y0 + 18, 0.5, 1.2, 1.2, 0, on ? 0.9 : 0.6); this.spr('seki', x + cw - 14, y0 + 40, 2.7, 1.2, 1.2, 0, on ? 0.9 : 0.6); }
       else if (s.strait) { wave(x + cw * 0.46, y0 + 22, 3); wave(x + cw * 0.5, y0 + 44, 3); this.up('gate0', x + cw * 0.27, y0 + 48, on ? 1 : 0.7, 0, 0.95); this.spr('naru', x + cw * 0.74, y0 + 20, PI + 0.1, 1.5, 1.5, 0, on ? 1 : 0.65); this.spr('naru', x + cw * 0.64, y0 + 36, PI - 0.1, 1.5, 1.5, 0, on ? 1 : 0.65); }
-      else { const a = ART.get(KA[i]), k = Math.min(1.3, (cw - 12) / a.w); this.up(KA[i], mx, y0 + 48, on ? 1 : 0.7, 0, k); }
+      else { const a = ART.get(KA[id]), k = Math.min(1.3, (cw - 12) / a.w); this.up(KA[id], mx, y0 + 48, on ? 1 : 0.7, 0, k); }
       this.fit(s.name, mx, y0 + 62, 15, tw, 'center', on ? 1 : 0.75);
       this.fit(s.sub.split(' · ')[0], mx, y0 + 76, 8, tw, 'center', 0.8);
       this.fit((s.sub.split(' · ')[1] || ''), mx, y0 + 86, 7.5, tw, 'center', 0.7);
@@ -404,7 +404,7 @@
       this.fit('아군 ' + fmt(s.ally) + s.unit, mx, y0 + 127, 8.5, tw, 'center', 0.85);
       if (s.rec2 == null) this.fit('추천1 ' + DS.WEAPONS[s.rec].short, mx, y0 + 142.6, 8.5, tw, 'center', 0.9);
       else { this.fit('추천1 ' + DS.WEAPONS[s.rec].short, mx, y0 + 138, 8.5, tw, 'center', 0.9); this.fit('추천2 ' + DS.WEAPONS[s.rec2].short, mx, y0 + 147.4, 8.5, tw, 'center', 0.9); }
-      if (done && done[i]) { this.ring(x + cw - 12, y0 + 12, 7.6, 0.9, 0.85, i); this.text('승', x + cw - 12, y0 + 12.4, 9, 'center'); }
+      if (done && done[id]) { this.ring(x + cw - 12, y0 + 12, 7.6, 0.9, 0.85, i); this.text('승', x + cw - 12, y0 + 12.4, 9, 'center'); }
       this.text(String(i + 1), x + 8, y0 + 9, 9, 'center', 0.6);
     });
     this.text(DS.touch ? '카드를 누르면 고르고, 한 번 더 누르면 정한다 · B 뒤로' : '← → 고르기 · X 또는 Enter 정하기 · Z 뒤로', W / 2, 206, 9.5, 'center', 0.9);
