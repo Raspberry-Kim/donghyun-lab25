@@ -1,4 +1,4 @@
-// node qa/zback.cjs [file://…/index.html] -- 전장 고르기에서 Z를 누르면 출전 준비로, 무기 고르기에서는 전장 고르기로 돌아가는지 본다
+// node qa/zback.cjs [file://…/index.html] -- 전장 고르기에서 Z를 누르면 출전 준비로, 전투장비 고르기에서는 전장 고르기로 돌아가는지 본다
 const path = require('path');
 const { chromium } = require('/home/user/node_modules/playwright');
 (async () => {
@@ -12,8 +12,8 @@ const { chromium } = require('/home/user/node_modules/playwright');
   const sortie = async () => { await p.click('#run'); for (let i = 0; i < 40; i++) { await p.waitForTimeout(100); await step(200); if ((await st()).screen === 'pickS') return; } };
   const want = async (what, k, v) => { const s = await st(); const ok = Object.keys(v).every(q => s[q] === v[q]); if (!ok) bad++; console.log((ok ? 'OK  ' : 'BAD ') + what + ' ' + JSON.stringify(s)); };
   await sortie(); await want('출전 → 전장 고르기', null, { screen: 'pickS', live: true, setup: false });
-  await key('x'); await want('X → 무기 고르기', null, { screen: 'pickW' });
-  await key('z'); await want('무기 고르기에서 Z → 전장 고르기', null, { screen: 'pickS', live: true });
+  await key('x'); await want('X → 전투장비 고르기', null, { screen: 'pickW' });
+  await key('z'); await want('전투장비 고르기에서 Z → 전장 고르기', null, { screen: 'pickS', live: true });
   await key('z'); await p.waitForTimeout(300); await step(300); await want('전장 고르기에서 Z → 출전 준비', null, { screen: 'ready', live: false, setup: true, hud: false, status: '출전 준비' });
   await sortie(); await want('다시 출전 → 전장 고르기', null, { screen: 'pickS', live: true });
   await key('Escape'); await p.waitForTimeout(300); await step(300); await want('전장 고르기에서 Esc → 출전 준비', null, { screen: 'ready', live: false, setup: true });

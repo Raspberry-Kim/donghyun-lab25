@@ -1,4 +1,4 @@
-/* 동현맅 앱: 동현랭 편집기 → 출전 규약(적 규모·시드·배경 색) → 전장 고르기 → 무기 고르기 → 전투.
+/* 동현맅 앱: 동현랭 편집기 → 출전 규약(적 규모·시드·배경 색) → 전장 고르기 → 전투장비 고르기 → 전투.
    조작은 키보드(방향키·X/Space·Z·C·Shift)·손가락(화면 십자 버튼과 A·B·전환)·게임패드. */
 (function () {
 'use strict';
@@ -44,8 +44,8 @@ $('.brand').onclick = e => { e.preventDefault(); document.querySelector('[data-t
 
 /* ---------- 규칙 탭의 표 ---------- */
 const gv = on => on ? ' <small>게임 값</small>' : '';
-$('#stage-table').innerHTML = '<thead><tr><th>전장</th><th>때</th><th>적</th><th>아군</th><th>지킬 곳</th><th>맞는 무기</th><th>전장의 모습</th><th>실제 역사에서는</th></tr></thead><tbody>' + DS.STAGES.map((st, i) => `<tr><td>${i + 1}<br><b>${st.name}</b></td><td>${st.sub}</td><td>${st.foe} ${fmt(st.enemy)}${st.unit}${gv(st.enemyGame)}</td><td>${fmt(st.ally)}${st.unit}${gv(st.allyGame)}</td><td>${st.keepName}</td><td>${DS.WEAPONS[st.rec].name}</td><td>${st.note}</td><td>${st.hist}</td></tr>`).join('') + '</tbody>';
-$('#weapon-table').innerHTML = '<thead><tr><th>무기</th><th>X</th><th>Z</th><th>C</th><th>Shift</th><th>성격</th></tr></thead><tbody>' + DS.WEAPONS.map(w => `<tr><td><b>${w.name}</b><br><small>${w.en}</small></td><td>${w.main}</td><td>${w.sub}</td><td>${w.sel}</td><td>${w.sp}</td><td>${w.note}</td></tr>`).join('') + '</tbody>';
+$('#stage-table').innerHTML = '<thead><tr><th>전장</th><th>때</th><th>적</th><th>아군</th><th>지킬 곳</th><th>추천 전투장비</th><th>전장의 모습</th><th>실제 역사에서는</th></tr></thead><tbody>' + DS.STAGES.map((st, i) => `<tr><td>${i + 1}<br><b>${st.name}</b></td><td>${st.sub}</td><td>${st.foe} ${fmt(st.enemy)}${st.unit}${gv(st.enemyGame)}</td><td>${fmt(st.ally)}${st.unit}${gv(st.allyGame)}</td><td>${st.keepName}</td><td>${DS.WEAPONS[st.rec].name}</td><td>${st.note}</td><td>${st.hist}</td></tr>`).join('') + '</tbody>';
+$('#weapon-table').innerHTML = '<thead><tr><th>전투장비</th><th>X</th><th>Z</th><th>C</th><th>Shift</th><th>성격</th></tr></thead><tbody>' + DS.WEAPONS.map(w => `<tr><td><b>${w.name}</b><br><small>${w.en}</small></td><td>${w.main}</td><td>${w.sub}</td><td>${w.sel}</td><td>${w.sp}</td><td>${w.note}</td></tr>`).join('') + '</tbody>';
 const FOES = [
   ['pk9', 'K9 자주포', '155mm 곡사포를 조준점에 떨어뜨린다. 고폭탄은 좁고 세게, 확산탄은 넓게 터진다.'],
   ['pk2', 'K2 흑표', '120mm 주포가 한 줄로 선 적을 꿰뚫는다. 궤도로 밟고 지나간다.'],
@@ -118,12 +118,12 @@ function parseSortie(out) {
 const paperName = c => DS.PAPERS[c.bg - 1].name;
 const scaled = (n, c) => Math.max(1, Math.round(n * c.scale / 100));
 function sortieCard(c) {
-  $('#sortie-card').innerHTML = [['적 규모', `${c.scale}%`], ['시드', `${c.seed}`], ['배경 색', `${c.bg} · ${paperName(c)}`], ['전장', DS.STAGES.map(s => `${s.name} ${fmt(scaled(s.enemy, c))}${s.unit}`).join(' · ')], ['무기', DS.WEAPONS.map(w => w.name).join(' · ')], ['조작', '방향키 · X 주무장 · Z 부무장 · C 전환 · Shift 특수']].map(([a, b]) => `<div><span>${a}</span><strong>${b}</strong></div>`).join('');
+  $('#sortie-card').innerHTML = [['적 규모', `${c.scale}%`], ['시드', `${c.seed}`], ['배경 색', `${c.bg} · ${paperName(c)}`], ['전장', DS.STAGES.map(s => `${s.name} ${fmt(scaled(s.enemy, c))}${s.unit}`).join(' · ')], ['전투장비', DS.WEAPONS.map(w => w.name).join(' · ')], ['조작', '방향키 · X 주무장 · Z 부무장 · C 전환 · Shift 특수']].map(([a, b]) => `<div><span>${a}</span><strong>${b}</strong></div>`).join('');
   $('#stamp-mode').innerHTML = `적 규모 ${c.scale}% <span>시드 ${c.seed}</span>`;
 }
 function result(text, kind) { const r = $('#result'); r.textContent = text; r.dataset.kind = kind || ''; }
 function status(t, kind) { const s = $('#status'); s.textContent = t; s.dataset.kind = kind || ''; }
-function readyLabels() { $('#day').textContent = '출전 준비'; $('#turn-badge').textContent = `적 규모 ${cfg.scale}% · 시드 ${cfg.seed}`; $('#tile-info').textContent = `출전한 뒤 판 위에서 전장과 무기를 고른다. 종이는 ${paperName(cfg)}.`; $('#hint').innerHTML = ''; }
+function readyLabels() { $('#day').textContent = '출전 준비'; $('#turn-badge').textContent = `적 규모 ${cfg.scale}% · 시드 ${cfg.seed}`; $('#tile-info').textContent = `출전한 뒤 판 위에서 전장과 전투장비를 고른다. 종이는 ${paperName(cfg)}.`; $('#hint').innerHTML = ''; }
 let previewT = 0;
 function autoPreview() { clearTimeout(previewT); previewT = setTimeout(() => { if (A.live || A.auto) return;   /* 자동 시험(?auto=1)에서는 주소로 준 값을 그대로 쓴다 */ try { const r = Donghyun.run(code.value, { maxSteps: 300000 }); const p = parseSortie(r.output); if (!p.err.length && p.go) { cfg = p.c; sortieCard(cfg); readyLabels(); } } catch (e) { } }, 250); }
 function sortie() {
@@ -161,13 +161,13 @@ const HINT_PICK = '<span><kbd>←</kbd><kbd>→</kbd>고르기</span><span><kbd>
 const inGame = () => A.scr === 'game' && !!A.g && A.g.mode === 'play';
 const picking = () => A.scr === 'pickS' || A.scr === 'pickW';
 function liveUI() { $('#setup-panel').hidden = true; $('#hud').hidden = false; $('#board-wrap').classList.add('live'); $('#touchpad').classList.add('on'); $('#full').disabled = false; fit(); $('#board-wrap').focus({ preventScroll: true }); }
-function padLabels(w) {      // 화면 버튼의 작은 글씨를 고른 무기에 맞춘다
+function padLabels(w) {      // 화면 버튼의 작은 글씨를 고른 전투장비에 맞춘다
   const off = !!(w && A.g && A.g.P.off), set = (id, t) => { const el = document.querySelector(id + ' small'); if (el && el.textContent !== t) el.textContent = t; };
   set('#b-a', !w ? '정하기' : off ? (A.g.L.shipGun ? '함포' : '유도탄') : ['155mm', '120mm', '함포', '기관포'][A.g.wi]);
   set('#b-b', !w ? '뒤로' : off ? '쉼' : ['기관총', '기관총', '팰렁스', '로켓'][A.g.wi]);
   set('#b-sel', !w ? '쉼' : off ? '유도탄' : ['조준', '지능탄', '조준', '천검'][A.g.wi]);
 }
-/* 출전 준비 화면 뒤에서는 전장마다 맞는 무기가 자동 조종으로 싸운다. 작은 규모로 돌린다 */
+/* 출전 준비 화면 뒤에서는 전장마다 추천 전투장비가 자동 조종으로 싸운다. 작은 규모로 돌린다 */
 function demoStart() { const i = A.demoI % NSTAGE; A.demo = new DS.Game({ stage: i, weapon: DS.STAGES[i].rec, seed: cfg.seed + A.demoI, scale: 12, demo: true, god: true }); R.prepare(A.demo); }
 function toPick(sel) {
   A.g = null; A.scr = 'pickS'; A.t = 0; IN.clear(); padLabels(null);
@@ -181,7 +181,7 @@ function go() {                       // 출전: 종이 색을 맞추고 전장 
   result('출전했다.');
   setPaper(cfg.bg, () => later(() => { toPick(); if (A.auto) { A.si = num('stage', 1, 1, NSTAGE) - 1; A.wi = Q.get('weapon') ? num('weapon', 1, 1, DS.WEAPONS.length) - 1 : DS.STAGES[A.si].rec; battle(); } }));
 }
-function battle(state) {              // 고른 전장과 무기로 싸움을 연다
+function battle(state) {              // 고른 전장과 전투장비로 싸움을 연다
   A.scr = 'prep'; A.prep = 0; status('전장을 그리는 중');
   A.prepFn = () => {
     const g = state ? DS.Game.load(state, { sfx: SFX.play, god: A.god }) : new DS.Game({ stage: A.si, weapon: A.wi, seed: cfg.seed, scale: cfg.scale, sfx: SFX.play, god: A.god });
@@ -211,7 +211,7 @@ function hud() {
   if (!g) rows = [['적 규모', cfg.scale + '%'], ['시드', cfg.seed], ['종이', paperName(cfg)], ['지킨 전장', DS.STAGES.filter((s, i) => A.done[i]).map(s => s.name).join(' · ') || '아직 없다']];
   else {
     const s = g.stats(), u = g.S.unit;
-    rows = [['전장', `${g.S.name} · ${g.S.sub}`], ['무기', g.W.name], ['남은 적', `${fmt(s.left)} / ${fmt(s.total)}${u}`], ['내가 물리친 적', `${fmt(s.kills)}${u} (${Math.round(s.share * 100)}%)`], ['아군이 물리친 적', `${fmt(s.aKills)}${u}`], ['달아난 적', `${fmt(s.fled)}${u}`], ['아군', `${fmt(s.ally)} / ${fmt(s.ally0)}${u}`], [g.S.keepName, Math.round(s.keep * 100) + '%'], ['내 포화에 쓰러진 아군', `${fmt(s.ff)}${u}`], ['시간', `${(s.sec / 60) | 0}분 ${s.sec % 60}초`]];
+    rows = [['전장', `${g.S.name} · ${g.S.sub}`], ['전투장비', g.W.name], ['남은 적', `${fmt(s.left)} / ${fmt(s.total)}${u}`], ['내가 물리친 적', `${fmt(s.kills)}${u} (${Math.round(s.share * 100)}%)`], ['아군이 물리친 적', `${fmt(s.aKills)}${u}`], ['달아난 적', `${fmt(s.fled)}${u}`], ['아군', `${fmt(s.ally)} / ${fmt(s.ally0)}${u}`], [g.S.keepName, Math.round(s.keep * 100) + '%'], ['내 포화에 쓰러진 아군', `${fmt(s.ff)}${u}`], ['시간', `${(s.sec / 60) | 0}분 ${s.sec % 60}초`]];
   }
   const html = rows.map(([a, b]) => `<div><span>${a}</span><strong>${esc(b)}</strong></div>`).join('');
   if (html !== hudText) { hudText = html; $('#info-card').innerHTML = html; }
@@ -235,7 +235,7 @@ function closeMenu() { menu = null; $('#menu').hidden = true; last = 0; }
 function cancelMenu() { const c = menu && menu.onCancel; closeMenu(); if (c) c(); }
 function pickMenu() { const it = menu.items[menu.i]; if (!it || it.off) return; closeMenu(); SFX.play('ok'); it.fn(); }
 function confirmMenu(q, opts, back) { openMenu(q, opts.map(([label, fn]) => ({ label, fn })), back); }
-function pickMenu0() { openMenu(A.scr === 'pickW' ? '무기 고르기' : '전장 고르기', [['계속 고른다', () => { }], [SFX.muted ? '소리 켜기' : '소리 끄기', () => { setSound(SFX.muted); pickMenu0(); }], ['불러오기', loadMenu], ['출전 준비로', backToSetup]]); }
+function pickMenu0() { openMenu(A.scr === 'pickW' ? '전투장비 고르기' : '전장 고르기', [['계속 고른다', () => { }], [SFX.muted ? '소리 켜기' : '소리 끄기', () => { setSound(SFX.muted); pickMenu0(); }], ['불러오기', loadMenu], ['출전 준비로', backToSetup]]); }
 function mainMenu() {
   if (!inGame()) { if (picking()) pickMenu0(); return; }
   openMenu('잠시 멈춤', [['계속 싸운다', () => { }], [SFX.muted ? '소리 켜기' : '소리 끄기', () => { setSound(SFX.muted); mainMenu(); }], ['저장', saveMenu], ['불러오기', loadMenu], ['전장 고르기로', () => confirmMenu('이 싸움을 그만두고 전장을 다시 고를까?', [['그만둔다', () => toPick(A.si)], ['계속 싸운다', () => { }]], mainMenu)], ['포기하고 출전 준비로', () => confirmMenu('포기하고 출전 준비로 돌아갈까?', [['포기한다', backToSetup], ['계속 싸운다', () => { }]], mainMenu)]]);
@@ -256,7 +256,7 @@ GP.start({ hint: 'A·R 주무장 · B·L 부무장 · X·Y 전환 · ZL·ZR 특�
   down(k) { if (menu) { if (tab === 'play') menuKey(k === 'x' || k === 'enter' ? 'ok' : k === 'z' ? 'back' : k); return; } IN.padDown(k); }, up(k) { IN.padUp(k); } });
 
 
-/* ---------- 저장·불러오기: 브라우저 칸 3개 + .dhsave 파일. 싸움의 조건(전장·무기·시드·규모)을 남긴다 ---------- */
+/* ---------- 저장·불러오기: 브라우저 칸 3개 + .dhsave 파일. 싸움의 조건(전장·전투장비·시드·규모)을 남긴다 ---------- */
 const SAVE_FORMAT = 'donghyunret-save', SAVE_VERSION = 1, SLOT_KEY = n => 'donghyunret:slot' + n, SLOTS = 3;
 function snapshot() {
   const g = A.g; if (!g || !inGame()) throw new Error('지금은 저장할 수 없다.');
@@ -371,7 +371,7 @@ function step() {
   else if (A.scr === 'pickS') {
     if (inp.back && !inp.ok) { SFX.play('tick'); backToSetup(); }      // 고르기의 첫 화면에서 뒤로 가면 출전 준비 화면이다
     else if (inp.pauseEdge && !inp.ok) pickMenu0();
-    else { const c = pick(NSTAGE, true, A.rects, true); if (c >= 0) { A.si = c; A.scr = 'pickW'; A.sel = DS.STAGES[c].rec; A.t = 0; $('#day').textContent = '무기 고르기'; $('#tile-info').textContent = DS.STAGES[c].note; status('무기 고르기'); } }
+    else { const c = pick(NSTAGE, true, A.rects, true); if (c >= 0) { A.si = c; A.scr = 'pickW'; A.sel = DS.STAGES[c].rec; A.t = 0; $('#day').textContent = '전투장비 고르기'; $('#tile-info').textContent = DS.STAGES[c].note; status('전투장비 고르기'); } }
   }
   else if (A.scr === 'pickW') {
     if (inp.back && !inp.ok) { SFX.play('tick'); A.scr = 'pickS'; A.sel = A.si; A.t = 0; $('#day').textContent = '전장 고르기'; $('#tile-info').textContent = '싸울 전장을 고른다. 두 번 누르거나 X로 정한다.'; status('전장 고르기'); }
@@ -409,7 +409,7 @@ function draw() {
     R.title(W / 2, 45, 118); T('역사적 응징의 연필 전쟁', W / 2, 90, 14, 'center', 0.9);
     R.box(104, 102, 192, 42, 3, 0.6, 0.6, 0.8);
     T(`적 규모 ${cfg.scale}% · 시드 ${cfg.seed}`, W / 2, 115, 12.5);
-    T(`전장 다섯 · 무기 넷 · ${paperName(cfg)}`, W / 2, 132, 9.5, 'center', 0.85);
+    T(`전장 다섯 · 전투장비 넷 · ${paperName(cfg)}`, W / 2, 132, 9.5, 'center', 0.85);
     if (A.demo) T(A.demo.S.name + ' · ' + A.demo.W.name, 6, DS.VH - 8, 8.5, 'left', 0.8);
     R.stroke([[2, DS.VH + 0.4], [130, DS.VH + 0.9], [270, DS.VH + 0.2], [W - 2, DS.VH + 0.7]], 0.9, 0.85);
     if (((t / 32) | 0) % 2 === 0) T('출전을 누르면 전장을 고른다', W / 2, DS.VH + 10.5, 11.5);

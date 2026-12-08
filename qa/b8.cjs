@@ -22,7 +22,7 @@ const { chromium } = require('/home/user/node_modules/playwright');
   pg = await open({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
   await pg.evaluate(() => window.advanceTime(200)); await pg.tap('#run'); await pg.evaluate(() => window.advanceTime(1500));
   const cv = await pg.locator('#game').boundingBox(); console.log('land canvas', JSON.stringify(cv));
-  // 화면을 눌러 전장 2, 무기 2
+  // 화면을 눌러 전장 2, 전투장비 2
   await pg.evaluate(() => document.querySelector('#board-wrap').scrollIntoView()); await pg.waitForTimeout(200);
   const bx = await pg.locator('#game').boundingBox(); await pg.touchscreen.tap(bx.x + bx.width * 0.38, bx.y + bx.height * 0.5); await pg.evaluate(() => window.advanceTime(200)); await pg.touchscreen.tap(bx.x + bx.width * 0.38, bx.y + bx.height * 0.5); await pg.evaluate(() => window.advanceTime(400));
   console.log('land after taps', await pg.evaluate(() => { const A = window.__donghyunret.A; return A.scr + ' si=' + A.si + ' wi=' + A.wi + ' mode=' + (A.g && A.g.mode); }));

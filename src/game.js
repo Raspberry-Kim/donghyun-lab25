@@ -1,5 +1,5 @@
 /* 전장 — 병사 한 명이 한 개체다. 4칸 격자의 밀도와 흐름장으로 걷고, 붐비면 멈추고, 맞닿으면 싸운다.
-   성벽·문·목책·누각은 방어력이 깎이면 금이 가고 무너져 잔해가 된다. 내가 조종하는 것은 고른 현대 무기다. */
+   성벽·문·목책·누각은 방어력이 깎이면 금이 가고 무너져 잔해가 된다. 내가 조종하는 것은 고른 현대 전투장비다. */
 (function () {
   'use strict';
   const DS = window.DS, RNG = DS.RNG, CS = DS.CS, T = DS.T, TSPD = DS.TSPD, PI = Math.PI;
@@ -9,7 +9,7 @@
   const BRK = { wall: 45, gate: 28, pal: 10, bld: 30 };
   /* 병사 종류: 0 보병 · 1 궁수/조총수 · 2 기병.  sp 빠르기(칸/틱) · mel 근접 힘 · rng 사거리(칸) */
   const TY = [{ sp: 0.2, mel: 1, rng: 0 }, { sp: 0.19, mel: 0.5, rng: 46 }, { sp: 0.46, mel: 1.6, rng: 0 }];
-  /* 무기 수치는 모두 게임 값이다 (실제 발사 속도보다 훨씬 빠르다) */
+  /* 전투장비 수치는 모두 게임 값이다 (실제 발사 속도보다 훨씬 빠르다) */
   const K = DS.K = {
     HE: { r: 21, sd: 420, ed: 400, big: 3 }, DP: { r: 38, pk: 0.55, sd: 40, ed: 70, big: 2, dp: true }, TK: { r: 16, sd: 260, ed: 320, big: 1 },
     G5: { r: 13, sd: 220, ed: 260, big: 2 }, MSL: { r: 32, sd: 2400, ed: 2400, big: 4 }, RK: { r: 20, sd: 110, ed: 130, big: 1 }, ATGM: { r: 24, sd: 900, ed: 900, big: 2 },
@@ -385,7 +385,7 @@
     if (this.t % 30 === 0) { let k = 0; for (let i = 0; i < E.length; i++) if (!E[i].dead || E[i] === this.keepE) E[k++] = E[i]; E.length = k; for (const e of E) e.tgt = e.tgt === -2 ? -2 : -1; }
   };
 
-  /* ───────── 내 무기 ───────── */
+  /* ───────── 내 전투장비 ───────── */
   G.initPlayer = function () {
     const L = this.L, w = this.W.key, s = L.start[w], P = this.P = { w: w, x: s[0], y: s[1], hd: s[2], td: s[2], ax: s[0], ay: s[1], aim: false, cd1: 0, cd2: 0, cd3: 0, am1: 0, am2: 0, am3: 0, rl1: 0, rl2: 0, rl3: 0, dmg: 0, stun: 0, off: false, air: false, sea: false, rs: 1.4, shell: 0, vx: 0, vy: 0, v: 0, rad: 7, mv: 0, fire: 0 };
     if (w === 'k9') { P.aim = true; P.am1 = K.K9_MAG; P.rad = 8; this.aimDefault(); }
@@ -582,7 +582,7 @@
   G.keepFrac = function () { return this.keepS ? Math.max(0, this.keepS.hp / this.keepS.hp0) : this.keepE ? Math.max(0, this.keepE.hp / this.keepE.hp0) : 1; };
   G.stats = function () { const run = this.mode === 'win' ? this.eField + this.eRes : 0   /* 이긴 뒤 판에 남은 적은 달아나는 중이다 */, fled = this.fled + run, done = this.kills + this.aKills + fled; return { total: this.eTotal, left: this.eField + this.eRes - run, kills: this.kills, aKills: this.aKills, fled: fled, share: this.eTotal ? this.kills / this.eTotal : 0, ally: this.aAlive, ally0: this.aTotal, ff: this.ff, keep: this.keepFrac(), sec: Math.round(this.t / 60), done: done }; };
   G.text = function () { const P = this.P, s = this.stats(); return { stage: this.stage + 1, name: this.S.name, weapon: this.W.name, mode: this.mode, t: this.t, why: this.why, player: { x: Math.round(P.x), y: Math.round(P.y), aim: P.aim, ax: Math.round(P.ax), ay: Math.round(P.ay), off: P.off, dmg: Math.round(P.dmg), stun: P.stun, am1: P.am1, am2: P.am2, am3: P.am3 }, stats: s, onField: this.eField, reserve: this.eRes, soldiers: this.n, ents: this.ents.length, fx: this.fx.length, rout: this.rout, boats: this.nBoat, landed: this.landed, msg: this.msg ? this.msg.txt : '', wall: Math.round(this.wallFrac() * 100), ev: this.ev }; };
-  /* 저장은 싸움을 고른 조건만 남긴다 (전장 · 무기 · 시드 · 규모). 불러오면 그 싸움을 처음부터 다시 한다 */
+  /* 저장은 싸움을 고른 조건만 남긴다 (전장 · 전투장비 · 시드 · 규모). 불러오면 그 싸움을 처음부터 다시 한다 */
   G.save = function () { return { stage: this.stage, weapon: this.wi, seed: this.seed, scale: this.scale }; };
   Game.load = function (s, o) { if (!s || !DS.STAGES[s.stage] || !DS.WEAPONS[s.weapon]) throw new Error('저장한 싸움의 조건을 읽을 수 없다.'); return new Game(Object.assign({}, o, { stage: s.stage, weapon: s.weapon, seed: s.seed | 0 || 1, scale: Math.max(10, Math.min(100, s.scale | 0 || 100)) })); };
 
@@ -607,7 +607,7 @@
       let tg = null;
       if (g.S.sea) { let bd = 1e9; const k = g.keepE || P; for (const e of g.ents) { if (e.dead || e.side !== 0) continue; const d = Math.hypot(e.x - k.x, e.y - k.y) + (P.aim ? 0 : Math.hypot(e.x - P.x, e.y - P.y) * 0.5); if (d < bd) { bd = d; tg = [e.x, e.y, 1]; } } }
       else { const clear = P.aim ? (P.off ? 44 : P.shell ? 42 : 26) : P.w === 'k2' ? 26 : 16, kx = g.keepS ? g.keepS.x : P.x, ky = g.keepS ? g.keepS.y : P.y; tg = P.aim ? g.densest(kx, ky, 1300, clear) : (g.densest(P.x, P.y, 200, clear) || g.densest(kx, ky, 1300, clear)); if (g.ev.ss === 1 && g.t % 80 === 0) { let sx = 0, sy = 0, sn = 0; for (let i = 0; i < g.n; i += 7) if (g.st[i] && g.tg[i] === 9) { sx += g.x[i]; sy += g.y[i]; sn++; } if (sn > 20 && sx / sn < 860) tg = [sx / sn + 30, sy / sn]; } }
-      g.apClose = false; if ((!tg || (P.w === 'lah' && tg[2] < 14)) && !P.aim && !g.S.sea) { const t2 = g.densest(g.keepS ? g.keepS.x : P.x, g.keepS ? g.keepS.y : P.y, 1300, 0); if (t2 && (!tg || t2[2] > tg[2] * 2)) { tg = t2; g.apClose = true; } }      // 성벽에 붙은 적만 남으면 폭발 무기를 아끼고 다가간다
+      g.apClose = false; if ((!tg || (P.w === 'lah' && tg[2] < 14)) && !P.aim && !g.S.sea) { const t2 = g.densest(g.keepS ? g.keepS.x : P.x, g.keepS ? g.keepS.y : P.y, 1300, 0); if (t2 && (!tg || t2[2] > tg[2] * 2)) { tg = t2; g.apClose = true; } }      // 성벽에 붙은 적만 남으면 폭발하는 탄을 아끼고 다가간다
       if (g.kills !== A.lk) { A.lk = g.kills; A.idle = 0; } else if ((A.idle = (A.idle || 0) + 40) >= 400 && !P.aim && !P.off) { A.idle = 0; A.stick = 99; A.dodge = 90; A.dd = (g.r() * 8) | 0; }      // 한참 성과가 없으면 자리를 옮기고 표적을 다시 고른다
       let held = false;      // 지금 표적이 새로 고른 곳에 크게 뒤지지 않으면 그대로 겨눈다 (두 표적 사이를 오가지 않게)
       if (!P.aim && !g.S.sea && g.ap && g.ap[2] && tg && (A.stick || 0) < 15) { const c = g.cell(g.ap[0], g.ap[1]), gw = g.L.gw, v = g.cE[c] + g.cE[c + 1] + g.cE[c - 1] + g.cE[c + gw] + g.cE[c - gw]; if (v >= tg[2] * 0.8 && g.apClose === !!A.cl) { held = true; A.stick = (A.stick || 0) + 1; g.ap[2] = v; } }

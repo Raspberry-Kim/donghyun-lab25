@@ -286,6 +286,13 @@ footer a{color:var(--muted);white-space:nowrap}
 /* 동현빌·동현파·동현초와 같은 안내 상자 · 흐름 줄 · DOI 배지 */
 .getting-started{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:12px 16px;border:1px solid var(--line);border-radius:10px;margin:-4px 0 18px;background:var(--paper);font-size:var(--text-sm)}
 .getting-started p{margin:0;color:var(--muted)}.getting-started strong{color:var(--ink)}.getting-started a{white-space:nowrap;text-decoration:none;color:var(--ink);font-weight:700;border-bottom:2px solid var(--accent);padding:6px 0}
+/* 데스크톱 권장 안내 상자 (동현테와 같은 모양). 테두리는 살구색. 페이지를 열면 처음 열 번만 깜빡이고 그 뒤로는 켜진 채 머문다. */
+.mobile-note{--note-line:#eba88a;margin:-6px 0 18px;padding:9px 13px;border:2px solid var(--note-line);border-radius:10px;font-size:var(--text-xs);color:var(--muted);word-break:keep-all;animation:note-blink 1s steps(1,end) 10}
+[data-theme=dark] .mobile-note{--note-line:#a96a5b}
+@keyframes note-blink{0%{border-color:var(--note-line)}50%{border-color:transparent}}
+.mobile-note strong{display:inline-block;margin-right:8px;padding:1px 8px;border-radius:999px;background:var(--surface2);color:var(--ink);font-size:11px}
+.desktop-note strong{background:var(--accent)!important;color:#26211c!important}
+@media (prefers-reduced-motion:reduce){.mobile-note{animation:none}}
 .workflow{display:flex;flex-wrap:wrap;gap:12px;align-items:center;border-top:1px solid var(--line);padding:20px 0;margin-top:24px;font-size:var(--text-xs);color:var(--muted)}.workflow b{font-weight:400}
 .doi-badge{display:inline-flex;flex:none;border-radius:4px;overflow:hidden;text-decoration:none;white-space:nowrap;font:500 11px/1 var(--mono);letter-spacing:0}.doi-badge b{background:#555;color:#fff;padding:5px 6px;font-weight:500}.doi-badge span{background:#007ec6;color:#fff;padding:5px 7px}.doi-badge:hover{filter:brightness(1.1)}.doi-badge:focus-visible{outline:2px solid var(--ink);outline-offset:2px}.header>.doi-badge{margin:0 auto 0 20px}
 @media(max-width:780px){.getting-started{align-items:flex-start;flex-direction:column;gap:6px;padding:12px}.getting-started p{line-height:1.7}.workflow{gap:8px}.intro{padding:24px 0;align-items:start}.header>.doi-badge{margin-left:10px}.doi-badge span{display:none}}
