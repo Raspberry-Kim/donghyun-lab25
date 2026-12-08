@@ -12,8 +12,8 @@
   /* 전투장비 수치는 모두 게임 값이다 (실제 발사 속도보다 훨씬 빠르다) */
   const K = DS.K = {
     HE: { r: 21, sd: 420, ed: 400, big: 3 }, DP: { r: 38, pk: 0.55, sd: 40, ed: 70, big: 2, dp: true }, TK: { r: 16, sd: 260, ed: 320, big: 1 },
-    G5: { r: 13, sd: 220, ed: 260, big: 2 }, MSL: { r: 32, sd: 2400, ed: 2400, big: 4 }, RK: { r: 20, sd: 110, ed: 130, big: 1 }, ATGM: { r: 24, sd: 900, ed: 900, big: 2 },
-    R130: { r: 21, sd: 60, ed: 90, big: 1 }, R239: { r: 34, sd: 1100, ed: 1200, big: 3 }, MT: { r: 14, sd: 120, ed: 200, big: 1 },
+    G5: { r: 13, sd: 220, ed: 260, big: 2 }, MSL: { r: 32, sd: 2400, ed: 2400, big: 4 }, RK: { r: 20, sd: 110, ed: 130, big: 1, sn: 'boom_r' }, ATGM: { r: 24, sd: 900, ed: 900, big: 2 },
+    R130: { r: 21, sd: 60, ed: 90, big: 1, sn: 'boom_r' }, R239: { r: 34, sd: 1100, ed: 1200, big: 3 }, MT: { r: 14, sd: 120, ed: 200, big: 1 },
     STONE: { r: 4.5, sd: 90, ed: 0, big: 0, src: 'e' }, HONGI: { r: 7, sd: 110, ed: 70, big: 1, src: 'e' }, POWDER: { r: 15, sd: 60, ed: 0, big: 3, src: 'x' }, SHIPGUN: { r: 3.4, sd: 0, ed: 24, big: 0, src: 'a' },
     K9_CD: 16, K9_MAG: 48, K9_RELOAD: 200, K2_CD: 13, K2_RANGE: 280, K2_SP: 0.95, K2_TURN0: 0.008, K2_TURN_UP: 0.0035, K2_TURN: 0.055, K2_STAM: 8, MG_RANGE: 120,
     DDG_CD: 22, DDG_MSL: 16, DDG_MSL_LAND: 32, BOAT_HP: 46, BOAT_SP: 0.42, DDG_SP: 0.8, PHX_RANGE: 100,
@@ -138,10 +138,10 @@
     if (o.sd) for (const s of L.structs) { if (s.dead || (src === 'e' && s.side === 0)) continue; const d = Math.hypot(s.x - x, s.y - y) - (s.len || 8) / 2; if (d < r) s.acc += o.sd * (d < r * 0.4 ? 1 : 1 - 0.7 * (d - r * 0.4) / (r * 0.6)); }
     if (o.ed) for (const e of this.ents) { if (e.dead || (src === 'a' && e.side === 1) || (src === 'e' && e.side === 0)) continue; const d = Math.hypot(e.x - x, e.y - y) - e.r; if (d < r) { e.hp -= o.ed * (d < r * 0.4 ? 1 : 1 - 0.6 * (d - r * 0.4) / (r * 0.6)); e.by = src; } }
     const wet = L.ter[this.cell(Math.max(0, Math.min(L.ww - 1, x)), Math.max(0, Math.min(L.wh - 1, y)))];
-    this.boomFx(x, y, r, o.big, wet === T.DEEP || wet === T.SHAL, o.dp);
+    this.boomFx(x, y, r, o.big, wet === T.DEEP || wet === T.SHAL, o.dp, o.sn);
     return nk;
   };
-  G.boomFx = function (x, y, r, big, wet, dp) {
+  G.boomFx = function (x, y, r, big, wet, dp, sn) {
     const f = this.fx, rr = this.r;
     if (f.length < 2400) {
       f.push({ k: 'ring', x: x, y: y, r: r * 0.3, R: r * (1.25 + big * 0.12), t: 0, T: 16 + big * 4 }); if (big > 1) f.push({ k: 'ring', x: x, y: y, r: r * 0.2, R: r * (1.9 + big * 0.2), t: -5, T: 26 + big * 5 });
@@ -155,7 +155,7 @@
     if (!wet && this.dq.length < 6000) this.dq.push([2, x, y, r * (dp ? 0.35 : 0.62)]);
     const vis = this.onScreen(x, y, 60);
     if (vis) { this.shake = Math.max(this.shake, 1.2 + big * 1.5); if (big >= 3) this.stop = Math.max(this.stop, big); }
-    if (vis || big >= 3) this.sfx(wet ? 'splash' : big >= 4 ? 'bigboom' : big >= 2 ? 'boom' : 'boom_s');
+    if (vis || big >= 3) this.sfx(wet ? 'splash' : sn || (big >= 4 ? 'bigboom' : big >= 2 ? 'boom' : 'boom_s'));
   };
   G.onScreen = function (x, y, m) { return x > this.cam.x - m && x < this.cam.x + VW + m && y > this.cam.y - m && y < this.cam.y + VH + m; };
 
@@ -408,7 +408,9 @@
   G.moveAim = function (inp) { const P = this.P, L = this.L, d = this.dir8(inp); if (!d) { P.rs = 1.4; return; } P.rs = Math.min(4.4, P.rs + 0.09); P.ax = Math.max(4, Math.min(L.ww - 4, P.ax + d[0] * P.rs)); P.ay = Math.max(4, Math.min(L.wh - 4, P.ay + d[1] * P.rs)); };
   G.crush = function (rad) { const L = this.L, P = this.P, gw = L.gw, x0 = Math.max(0, ((P.x - rad) / CS) | 0), x1 = Math.min(gw - 1, ((P.x + rad) / CS) | 0), y0 = Math.max(0, ((P.y - rad) / CS) | 0), y1 = Math.min(L.gh - 1, ((P.y + rad) / CS) | 0), r2 = rad * rad; for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) { const c = j * gw + i; for (const h of [this.hE, this.hA]) { let s = h[c]; while (s >= 0) { const nx = this.nx[s]; if (this.st[s]) { const dx = this.x[s] - P.x, dy = this.y[s] - P.y; if (dx * dx + dy * dy < r2) this.kill(s, 3, P.x, P.y, -1); } s = nx; } } } };
   G.tracer = function (x, y, x2, y2, w) { if (this.fx.length < 2400) this.fx.push({ k: 'trace', x: x, y: y, x2: x2, y2: y2, t: 0, T: 4, w: w || 0.5 }); };
-  G.mg = function (x, y, ang, range, pen, ed, wid) { const a = ang + (this.r() - 0.5) * 0.14, e = this.ray(x, y, a, range * (0.8 + this.r() * 0.2), wid || 1.6, pen, { sd: 0.6, ed: ed || 8, pow: 0.35 }); this.tracer(x, y, e.x, e.y, 0.4); if (this.fx.length < 2400 && this.r() < 0.5) this.fx.push({ k: 'puff', x: e.x, y: e.y, t: 0, T: 10, s: 0.5 }); if (this.t % 4 === 0) this.sfx('shot'); };
+  G.mg = function (x, y, ang, range, pen, ed, wid, sn) { const a = ang + (this.r() - 0.5) * 0.14, e = this.ray(x, y, a, range * (0.8 + this.r() * 0.2), wid || 1.6, pen, { sd: 0.6, ed: ed || 8, pow: 0.35 }); this.tracer(x, y, e.x, e.y, 0.4); if (this.fx.length < 2400 && this.r() < 0.5) this.fx.push({ k: 'puff', x: e.x, y: e.y, t: 0, T: 10, s: 0.5 }); if (sn) this.rapid(sn); else if (this.t % 4 === 0) this.sfx('shot'); };
+  /* 기관총 소리는 여덟 틱에 한 번, 근접방어무기는 네 틱에 한 번 난다. 쏘기 시작한 틱이 몇 번째든 같다 */
+  G.rapid = function (sn) { if (!(this.t - this.snT < (sn === 'phx' ? 4 : 8))) { this.snT = this.t; this.sfx(sn); } };
   G.bigTarget = function (x, y, range) { let best = null, bd = range; for (const e of this.ents) { if (e.dead || e.side !== 0) continue; const d = Math.hypot(e.x - x, e.y - y) - (e.hq ? 60 : 0); if (d < bd) { bd = d; best = e; } } for (const s of this.L.structs) { if (s.dead || s.side !== 0 || s.kind !== 'bld') continue; const d = Math.hypot(s.x - x, s.y - y) - (s.hq ? 40 : 0); if (d < bd) { bd = d; best = s; } } return best; };
   G.blocked = function (x, y, ang, range, rad) { const L = this.L, ca = Math.cos(ang), sa = Math.sin(ang); let d = 0, px = x, py = y; while (d < range) { d += 2; px = x + ca * d; py = y + sa * d; if (px < 0 || py < 0 || px >= L.ww || py >= L.wh) break; const c = this.cell(px, py), q = L.sid[c]; if (q && !L.structs[q - 1].dead) { if (L.structs[q - 1].side !== 0) return true; break; } if (L.ter[c] === T.ROCK) break; } for (const st of L.structs) { if (st.dead || st.side === 0) continue; if (Math.hypot(st.x - px, st.y - py) - (st.len || 8) / 2 < rad + 3) return true; } return false; };      // 직사탄이 터질 자리 가까이에 아군 구조물이 있는가
   G.safeAt = function (x, y, rad) {      // 그 자리에 터뜨려도 아군과 아군 성벽·건물이 다치지 않는가 (자동 조종이 쓴다)
@@ -460,22 +462,22 @@
       P.td = P.hd;
       if (go) { const t = L.ter[this.cell(P.x, P.y)], sp = K.K2_SP * (go < 0 ? 0.6 : 1) * (t === T.DEEP ? 0.3 : Math.max(0.5, TSPD[t])), ux = Math.cos(P.hd) * go, uy = Math.sin(P.hd) * go, nx = P.x + ux * sp, ny = P.y + uy * sp; let m = 0; if (this.canDrive(nx + ux * 7, ny + uy * 7, true)) { P.x = nx; P.y = ny; m = 1; } else if (Math.abs(ux) > 0.3 && this.canDrive(nx + ux * 7, P.y, true)) { P.x = nx; m = 1; } else if (Math.abs(uy) > 0.3 && this.canDrive(P.x, ny + uy * 7, true)) { P.y = ny; m = 1; } if (m) { P.mv = 1; this.crush(8); } }
       if (inp.a && P.cd1 <= 0) { P.cd1 = K.K2_CD; P.fire = 8; const mx = P.x + Math.cos(P.td) * 12, my = P.y + Math.sin(P.td) * 12, e = this.ray(mx, my, P.td, K.K2_RANGE, 4.2, 99999, { sd: 0, ed: 320, pow: 1.1, thru: false }); this.tracer(mx, my, e.x, e.y, 1.6); this.blast(e.x, e.y, K.TK); this.sfx('bomb'); this.shake = Math.max(this.shake, 2.2); if (this.fx.length < 2400) for (let i = 12; i < e.d; i += 14) this.fx.push({ k: 'puff', x: mx + Math.cos(P.td) * i, y: my + Math.sin(P.td) * i, t: -((i / 20) | 0), T: 18, s: 0.8 }); }
-      if (inp.b && P.cd2 <= 0) { P.cd2 = 2; this.mg(P.x, P.y, P.td, K.MG_RANGE, 5, 8, 2.2); }
+      if (inp.b && P.cd2 <= 0) { P.cd2 = 2; this.mg(P.x, P.y, P.td, K.MG_RANGE, 5, 8, 2.2, 'mg'); }
       if (inp.selEdge) { if (P.am3 <= 0) this.say('지능탄을 다 썼다.', true); else { const tg = this.bigTarget(P.x, P.y, 420); if (!tg) this.say('표적이 없다.', true); else { P.am3--; this.pr.push({ k: 'atgm', x0: P.x, y0: P.y, x1: tg.x, y1: tg.y, t: 0, T: 46, o: K.ATGM, h: 60 }); this.sfx('bomb'); this.say('지능탄 → ' + (tg.name || NAME[tg.k] || '표적'), true); } } }
     } else if (P.w === 'lah') {
       const lock = inp.a || inp.b;
       if (d) { P.vx += (d[0] * K.LAH_SP - P.vx) * K.LAH_ACC; P.vy += (d[1] * K.LAH_SP - P.vy) * K.LAH_ACC; if (!lock) { let da = Math.atan2(d[1], d[0]) - P.hd; while (da > PI) da -= 2 * PI; while (da < -PI) da += 2 * PI; P.hd += Math.max(-K.LAH_YAW_MAX, Math.min(K.LAH_YAW_MAX, da * K.LAH_YAW)); } }      // 속도와 기수가 누른 쪽을 천천히 따라간다 else { P.vx *= 0.9; P.vy *= 0.9; }
       P.x = Math.max(8, Math.min(L.ww - 8, P.x + P.vx)); P.y = Math.max(8, Math.min(L.wh - 8, P.y + P.vy)); P.td = P.hd;
-      if (inp.a && P.cd1 <= 0) { P.cd1 = 2; this.mg(P.x + Math.cos(P.hd) * 8, P.y + Math.sin(P.hd) * 8, P.hd, 150, 14, 14, 4); }
+      if (inp.a && P.cd1 <= 0) { P.cd1 = 2; this.mg(P.x + Math.cos(P.hd) * 8, P.y + Math.sin(P.hd) * 8, P.hd, 150, 14, 14, 4, 'gun20'); }
       if (P.rl2 > 0) { if (--P.rl2 === 0) { P.am2 = K.LAH_RK; this.say('로켓을 다시 채웠다.', true); } }
-      else if (inp.b && P.cd2 <= 0) { P.cd2 = 3; P.am2--; const a = P.hd + (r() - 0.5) * 0.12, dist = 90 + r() * 80; this.pr.push({ k: 'rocket', x0: P.x, y0: P.y, x1: P.x + Math.cos(a) * dist, y1: P.y + Math.sin(a) * dist, t: 0, T: dist / 6, o: K.RK, h: 0 }); this.sfx('shot'); if (P.am2 <= 0) P.rl2 = K.LAH_RK_RELOAD; }
+      else if (inp.b && P.cd2 <= 0) { P.cd2 = 3; P.am2--; const a = P.hd + (r() - 0.5) * 0.12, dist = 90 + r() * 80; this.pr.push({ k: 'rocket', x0: P.x, y0: P.y, x1: P.x + Math.cos(a) * dist, y1: P.y + Math.sin(a) * dist, t: 0, T: dist / 6, o: K.RK, h: 0 }); this.sfx('rkt70'); if (P.am2 <= 0) P.rl2 = K.LAH_RK_RELOAD; }
       if (P.rl3 > 0) { if (--P.rl3 === 0) { P.am3 = K.LAH_ATGM; this.say('천검을 다시 달았다.', true); } }
       else if (inp.selEdge) { const tg = this.bigTarget(P.x, P.y, 340), dn = tg ? null : this.densest(P.x + Math.cos(P.hd) * 120, P.y + Math.sin(P.hd) * 120, 80); const tx = tg ? tg.x : dn ? dn[0] : P.x + Math.cos(P.hd) * 150, ty = tg ? tg.y : dn ? dn[1] : P.y + Math.sin(P.hd) * 150; P.am3--; this.pr.push({ k: 'atgm', x0: P.x, y0: P.y, x1: tx, y1: ty, t: 0, T: 40, o: K.ATGM, h: 10 }); this.sfx('bomb'); this.say('천검 → ' + (tg ? (tg.name || NAME[tg.k] || '표적') : '적 무리'), true); if (P.am3 <= 0) P.rl3 = K.LAH_ATGM_RELOAD; }
     } else if (P.w === 'chunmoo') {      // 130mm 로켓은 조준점 둘레에 흩어지고, 239mm 유도탄은 조준점에 떨어진다. 두 탄은 따로 다시 싣는다
       const dist = this.gunCar(inp, d, K.CM_SP), lx = P.x - Math.cos(P.hd) * 4, ly = P.y - Math.sin(P.hd) * 4;
       if (P.rl1 > 0 && --P.rl1 === 0) { P.am1 = K.CM_MAG; this.say('130mm 로켓을 다시 실었다.', true); }
       if (P.rl2 > 0 && --P.rl2 === 0) { P.am2 = K.CM_G; this.say('239mm 유도탄을 다시 실었다.', true); }
-      if (inp.a && P.cd1 <= 0 && !P.rl1) { if (dist < K.CM_MIN) this.say('너무 가깝다.', true); else { P.cd1 = K.CM_CD; P.fire = 6; P.am1--; const a = r() * 6.2832, q = Math.sqrt(r()) * K.CM_SPREAD; this.pr.push({ k: 'rocket', x0: lx, y0: ly, x1: P.ax + Math.cos(a) * q, y1: P.ay + Math.sin(a) * q, t: 0, T: 26 + dist * 0.06, o: K.R130, h: 22 + dist * 0.1 }); this.sfx('shot'); this.shake = Math.max(this.shake, 0.8); if (P.am1 <= 0) { P.rl1 = K.CM_RELOAD; this.say('130mm 로켓 40발을 다 쐈다. 다시 싣는다.', true); } } }
+      if (inp.a && P.cd1 <= 0 && !P.rl1) { if (dist < K.CM_MIN) this.say('너무 가깝다.', true); else { P.cd1 = K.CM_CD; P.fire = 6; P.am1--; const a = r() * 6.2832, q = Math.sqrt(r()) * K.CM_SPREAD; this.pr.push({ k: 'rocket', x0: lx, y0: ly, x1: P.ax + Math.cos(a) * q, y1: P.ay + Math.sin(a) * q, t: 0, T: 26 + dist * 0.06, o: K.R130, h: 22 + dist * 0.1 }); this.sfx('rkt130'); this.shake = Math.max(this.shake, 0.8); if (P.am1 <= 0) { P.rl1 = K.CM_RELOAD; this.say('130mm 로켓 40발을 다 쐈다. 다시 싣는다.', true); } } }
       if (inp.b && P.cd2 <= 0 && !P.rl2) { if (dist < K.CM_MIN) this.say('너무 가깝다.', true); else { P.cd2 = K.CM_GCD; P.fire = 8; P.am2--; this.pr.push({ k: 'atgm', x0: lx, y0: ly, x1: P.ax, y1: P.ay, t: 0, T: 34 + dist * 0.06, o: K.R239, h: 34 + dist * 0.12 }); this.sfx('bomb'); this.shake = Math.max(this.shake, 1.5); if (P.am2 <= 0) { P.rl2 = K.CM_GRELOAD; this.say('239mm 유도탄 12발을 다 쐈다. 다시 싣는다.', true); } } }
     } else if (P.w === 'bigyeok') {      // 120mm 박격포: 높이 올라갔다가 떨어진다. 여덟 발을 쏘면 잠깐 쉰다
       const dist = this.gunCar(inp, d, K.BG_SP);
@@ -499,7 +501,7 @@
       if (!P.aim) { const tg = this.bigTarget(P.x + Math.cos(P.hd) * 60, P.y + Math.sin(P.hd) * 60, 460); if (tg) { P.ax = tg.x; P.ay = tg.y; P.lock = 1; } else P.lock = 0; }
       P.td = Math.atan2(P.ay - P.y, P.ax - P.x);
       if (inp.a && P.cd1 <= 0 && (P.aim || P.lock)) { P.cd1 = K.DDG_CD; P.fire = 6; const gx = P.x + Math.cos(P.hd) * 20, gy = P.y + Math.sin(P.hd) * 20, dist = Math.hypot(P.ax - gx, P.ay - gy); this.pr.push({ k: 'shell', x0: gx, y0: gy, x1: P.ax + (r() - 0.5) * 6, y1: P.ay + (r() - 0.5) * 6, t: 0, T: 12 + dist * 0.045, o: K.G5, h: 14 + dist * 0.06 }); this.sfx('bomb'); }
-      if (inp.b && P.cd2 <= 0) { P.cd2 = 2; let best = null, bd = K.PHX_RANGE; for (const e of this.ents) { if (e.dead || e.side !== 0) continue; const dd = Math.hypot(e.x - P.x, e.y - P.y); if (dd < bd) { bd = dd; best = e; } } const dn = !best && L.strait ? this.densest(P.x, P.y, K.PHX_RANGE, 0) : null; if (dn) this.mg(P.x, P.y, Math.atan2(dn[1] - P.y, dn[0] - P.x), K.PHX_RANGE, 6, 8, 2); else { const a = best ? Math.atan2(best.y - P.y, best.x - P.x) : P.hd + PI * 0.5 * Math.sin(this.t * 0.1); const ex = P.x + Math.cos(a) * (best ? bd : 80), ey = P.y + Math.sin(a) * (best ? bd : 80); if (best) { best.hp -= 7; best.by = 'p'; } this.tracer(P.x - Math.cos(P.hd) * 10, P.y - Math.sin(P.hd) * 10, ex + (r() - 0.5) * 4, ey + (r() - 0.5) * 4, 0.4); if (this.fx.length < 2400 && r() < 0.5) this.fx.push({ k: best ? 'puff' : 'drop', x: ex, y: ey, z: 1, vx: 0, vy: 0, vz: 1, t: 0, T: 10, s: 0.5, a: 0, va: 0 }); if (this.t % 4 === 0) this.sfx('shot'); } }
+      if (inp.b && P.cd2 <= 0) { P.cd2 = 2; let best = null, bd = K.PHX_RANGE; for (const e of this.ents) { if (e.dead || e.side !== 0) continue; const dd = Math.hypot(e.x - P.x, e.y - P.y); if (dd < bd) { bd = dd; best = e; } } const dn = !best && L.strait ? this.densest(P.x, P.y, K.PHX_RANGE, 0) : null; if (dn) this.mg(P.x, P.y, Math.atan2(dn[1] - P.y, dn[0] - P.x), K.PHX_RANGE, 6, 8, 2, 'phx'); else { const a = best ? Math.atan2(best.y - P.y, best.x - P.x) : P.hd + PI * 0.5 * Math.sin(this.t * 0.1); const ex = P.x + Math.cos(a) * (best ? bd : 80), ey = P.y + Math.sin(a) * (best ? bd : 80); if (best) { best.hp -= 7; best.by = 'p'; } this.tracer(P.x - Math.cos(P.hd) * 10, P.y - Math.sin(P.hd) * 10, ex + (r() - 0.5) * 4, ey + (r() - 0.5) * 4, 0.4); if (this.fx.length < 2400 && r() < 0.5) this.fx.push({ k: best ? 'puff' : 'drop', x: ex, y: ey, z: 1, vx: 0, vy: 0, vz: 1, t: 0, T: 10, s: 0.5, a: 0, va: 0 }); this.rapid('phx'); } }
       if (inp.spEdge) { if (P.am3 <= 0) this.say('유도탄을 다 썼다.', true); else if (P.cd3 <= 0) { let tx = P.ax, ty = P.ay; if (!P.aim) { let bx = 0, by = 0, bn = 0; for (const e of this.ents) { if (e.dead || e.side !== 0) continue; let c = 0; for (const o of this.ents) if (!o.dead && o.side === 0 && Math.abs(o.x - e.x) < 36 && Math.abs(o.y - e.y) < 36) c++; if (c > bn) { bn = c; bx = e.x; by = e.y; } } if (bn) { tx = bx; ty = by; } if (bn < 3 && L.strait) { const dn = this.densest(P.x, P.y, 700, 34); if (dn) { tx = dn[0]; ty = dn[1]; } } } P.cd3 = 40; P.am3--; this.pr.push({ k: 'msl', x0: P.x + Math.cos(P.hd) * 6, y0: P.y + Math.sin(P.hd) * 6, x1: tx, y1: ty, t: 0, T: 90, o: K.MSL, h: 110 }); this.sfx('bomb'); this.say('함대지유도탄 발사. 남은 수 ' + P.am3, true); } }
     }
   };

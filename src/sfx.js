@@ -25,6 +25,13 @@
   const D = {
     shot() { noise(0.045, 0.07, 4200, 2600, 'bandpass', 1.4); },
     eshot() { noise(0.06, 0.05, 900, 500, 'bandpass', 2); },
+    /* 전투장비마다 다른 발사음. 긁는 소리 대신 낮은 울림을 넣어 포성처럼 들리게 한다 */
+    mg() { noise(0.13, 0.15, 2600, 500, 'lowpass', 0.9); tone('triangle', 210, 95, 0.09, 0.09); },                      // K2 기관총: 짧고 마른 소리
+    gun20() { noise(0.2, 0.2, 1900, 260, 'lowpass', 0.8); tone('sine', 165, 68, 0.16, 0.17); },                         // 미르온 20mm 기관포: 묵직하게 끊어 친다
+    phx() { noise(0.12, 0.13, 1700, 420, 'bandpass', 0.8); tone('sawtooth', 96, 82, 0.11, 0.07); },                    // 근접방어무기: 낮게 이어지는 소리
+    rkt70() { noise(0.5, 0.2, 2600, 260, 'lowpass', 0.7, 0, 0.008); tone('sine', 170, 62, 0.34, 0.16); noise(0.3, 0.09, 1200, 4200, 'bandpass', 0.9, 0.02, 0.04); },      // 미르온 70mm 로켓: 터지듯 떠나고 뒤에 날아가는 소리
+    rkt130() { noise(0.9, 0.3, 2200, 140, 'lowpass', 0.7, 0, 0.012); tone('sine', 150, 46, 0.7, 0.26); noise(0.5, 0.1, 900, 3600, 'bandpass', 0.8, 0.03, 0.05); },        // 천무 130mm 로켓: 더 낮고 길게 울린다
+    boom_r() { noise(0.5, 0.3, 1500, 110); tone('sine', 128, 46, 0.36, 0.2); },                                          // 로켓이 떨어져 터지는 소리
     chg() { tone('triangle', 520, 780, 0.09, 0.09); },
     charge() { noise(0.34, 0.2, 700, 3800, 'bandpass', 1.1); tone('triangle', 240, 620, 0.26, 0.09); },
     bomb() { noise(1.3, 0.34, 2600, 120, 'lowpass', 0.7, 0, 0.03); tone('sine', 130, 42, 1.1, 0.3); },
@@ -98,7 +105,7 @@
     for (let i = 0; i < 12; i++) { const b = 14 + i / 6, k = i / 11; timp(b, 45, 0.1 + 0.3 * k); pnoise(at(b), 0.05, 'bandpass', 1900, 0.7, 0.05 + 0.2 * k, 0.002, pre); }
     crash(16, 0.28, 1.1); timp(16, 50, 0.5); fanEnd = performance.now() + (at(17.4) + 0.5 - ac.currentTime) * 1000;
   }
-  const GAP = { shot: 0.07, eshot: 0.12, boom_s: 0.05, boom: 0.06, medal: 0.04, item: 0.04, whip: 0.05, bump: 0.12, splash: 0.06 };
+  const GAP = { shot: 0.07, mg: 0.07, gun20: 0.075, phx: 0.06, rkt70: 0.08, rkt130: 0.09, boom_r: 0.08, eshot: 0.12, boom_s: 0.05, boom: 0.06, medal: 0.04, item: 0.04, whip: 0.05, bump: 0.12, splash: 0.06 };
   DS.Sfx = {
     /* 소리 장치가 돌고 있지 않으면 다시 켠다. Safari는 탭을 바꾸거나 통화가 끝난 뒤 'interrupted'로 남는다 */
     unlock() { init(); this.wake(); },

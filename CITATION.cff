@@ -3,7 +3,7 @@ message: "If you use this software, please cite it using the metadata below."
 title: "Donghyunret (동현맅): a single-player pencil-sketch battle laboratory in which the player enters six lost historical Korean battlefields alone with a modern weapon, with the enemy scale, the seed and the paper colour set through the esoteric language Donghyun-lang"
 type: software
 doi: "10.5281/zenodo.24963484"
-version: "1.23"
+version: "1.24"
 date-released: "2026-12-08"
 authors:
   - family-names: Kim
