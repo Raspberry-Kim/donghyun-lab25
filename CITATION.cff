@@ -1,10 +1,10 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it using the metadata below."
-title: "Donghyunret (동현맅): a single-player pencil-sketch battle laboratory in which the player enters six lost historical Korean battlefields with a modern weapon, with the enemy scale, the seed and the paper colour set through the esoteric language Donghyun-lang"
+title: "Donghyunret (동현맅): a single-player pencil-sketch battle laboratory in which the player enters ten lost historical Korean battlefields with a modern weapon, with the enemy scale, the seed and the paper colour set through the esoteric language Donghyun-lang"
 type: software
 doi: "10.5281/zenodo.24963484"
-version: "1.25"
-date-released: "2026-12-08"
+version: "1.32"
+date-released: "2026-12-10"
 authors:
   - family-names: Kim
     given-names: Dong Hyun
@@ -13,18 +13,25 @@ authors:
 license: MIT
 abstract: >-
   Donghyunret is a browser-based, noncommercial toy. The player first picks
-  one of six battlefields that were lost in history, in order of time -
-  Pyongyang fortress (668), Bonguisanseong in Chuncheon (the Chunju
+  one of ten battlefields that were lost in history, in order of time -
+  Wanggeom fortress (108 BC), Hwangsanbeol (660), the Baekgang estuary
+  (663), Pyongyang fortress (668), Bonguisanseong in Chuncheon (the Chunju
   fortress of the chronicles, 1253), Jinju fortress (1593),
-  Chilcheollyang (1597), Ganghwa island (the fall of Gapgot, 1637) and
-  Namhansanseong (1637) - and then one of six present-day weapons: the
+  Chilcheollyang (1597), Ganghwa island (the fall of Gapgot, 1637),
+  Namhansanseong (1637) and the Chongchon river (1950) - and then one of
+  eight present-day weapons: the
   K9 self-propelled howitzer, the K2 tank, the destroyer ROKS Daeho Kim
   Jongseo, the LAH-1 light armed helicopter, the K239 Chunmoo multiple
-  rocket launcher or the KSM-120 Bigyeok self-propelled mortar. Each weapon has its own
+  rocket launcher, the KSM-120 Bigyeok self-propelled mortar, the
+  shallow-draught frigate ROKS Pyeongtaek (FFG-833), which enters river
+  mouths and narrow channels, or the K30W Cheonho wheeled anti-aircraft
+  gun, whose twin 30 mm cannon are levelled at ground troops and whose
+  turret picks its own line of fire. Each weapon has its own
   controls. The allied garrison behaves as weakly as the records describe
   and falls within minutes if left alone; the player's modern weapon has to account
   for most of the invading force. Every soldier is drawn individually
-  with a simplified hat and weapon, and blood is drawn in red pencil. Terrain,
+  with a simplified hat and weapon; blood and the tracers of the K30W are
+  drawn in red pencil. Terrain,
   walls, palisades and blast damage are computed on a grid of 4-unit
   cells, soldiers follow a distance field toward gates and breaches, and
   walls and landmark buildings are redrawn in four stages of ruin as their
@@ -42,7 +49,7 @@ abstract: >-
   the sortie screen, handwritten by the author; every wall, tower, ship,
   weapon, explosion and the paper grain is drawn by code as
   wobbly graphite strokes, using the pencil engine of Donghyuns. Holding
-  all six battlefields is celebrated with falling petals and a short
+  all ten battlefields is celebrated with falling petals and a short
   fanfare synthesised in the browser from the trio melody of Elgar's Pomp
   and Circumstance March No. 1 (1901, public domain); no recording is
   used. No graphics, sound, text, data or code of any other game is used.

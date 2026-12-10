@@ -44,15 +44,17 @@ $('.brand').onclick = e => { e.preventDefault(); document.querySelector('[data-t
 
 /* ---------- 규칙 탭의 표 ---------- */
 const gv = on => on ? ' <small>게임 값</small>' : '';
-$('#stage-table').innerHTML = '<thead><tr><th>전장</th><th>때</th><th>적</th><th>아군</th><th>지킬 곳</th><th>추천 전투장비</th><th>전장의 모습</th><th>실제 역사에서는</th></tr></thead><tbody>' + DS.ORDER.map((id, i) => { const st = DS.STAGES[id]; return `<tr><td>${i + 1}<br><b>${st.name}</b></td><td>${st.sub}</td><td>${st.foe} ${fmt(st.enemy)}${st.unit}${gv(st.enemyGame)}</td><td>${fmt(st.ally)}${st.unit}${gv(st.allyGame)}</td><td>${st.keepName}</td><td>추천1 ${DS.WEAPONS[st.rec].name}${st.rec2 == null ? '' : '<br>추천2 ' + DS.WEAPONS[st.rec2].name}</td><td>${st.note}</td><td>${st.hist}</td></tr>`; }).join('') + '</tbody>';
+$('#stage-table').innerHTML = '<thead><tr><th>전장</th><th>연도 · 전투</th><th>적</th><th>아군</th><th>지킬 곳</th><th>추천 전투장비</th><th>전장의 모습</th><th>실제 역사에서는</th></tr></thead><tbody>' + DS.ORDER.map((id, i) => { const st = DS.STAGES[id]; return `<tr><td>${i + 1}<br><b>${st.name}</b></td><td>${st.year}<br>${st.battle}</td><td>${st.foe} ${fmt(st.enemy)}${st.unit}${gv(st.enemyGame)}</td><td>${fmt(st.ally)}${st.unit}${gv(st.allyGame)}</td><td>${st.keepName}</td><td>${st.rec.map(k => DS.WEAPONS[k].name).join('<br>')}</td><td>${st.note}</td><td>${st.hist}</td></tr>`; }).join('') + '</tbody>';
 $('#weapon-table').innerHTML = '<thead><tr><th>전투장비</th><th>X</th><th>Z</th><th>C</th><th>Shift</th><th>성격</th></tr></thead><tbody>' + DS.WEAPONS.map(w => `<tr><td><b>${w.name}</b><br><small>${w.en}</small></td><td>${w.main}</td><td>${w.sub}</td><td>${w.sel}</td><td>${w.sp}</td><td>${w.note}</td></tr>`).join('') + '</tbody>';
 const FOES = [
   ['pk9', 'K9 자주포', '155mm 곡사포를 조준점에 떨어뜨린다. 고폭탄은 좁고 세게, 확산탄은 넓게 터진다.'],
   ['pk2', 'K2 흑표', '120mm 주포가 한 줄로 선 적을 꿰뚫는다. 궤도로 밟고 지나간다.'],
-  ['pddg', '대호김종서함', '바다에서는 함포 · 팰렁스 · 함대지유도탄 · 충파. 뭍의 전장에서는 지도 밖 바다에서 쏜다. 갑곶에서는 염하에 들어간다.'],
+  ['pddg', '대호김종서함', '바다에서는 함포 · 팰렁스 · 함대지유도탄 · 충파. 조타 상태에서는 함이 고른 표적이 화면에 표시된다. 뭍의 전장에서는 지도 밖 바다에서 쏜다. 갑곶에서는 염하에 들어간다.'],
   ['plah', 'LAH-1 미르온', '성벽과 강을 넘어 난다. 20mm 기관포, 70mm 로켓, 천검.'],
   ['pchunmoo', 'K239 천무', '130mm 로켓 40발을 조준점 둘레에 흩어 쏟아붓는다. 239mm 유도탄은 조준점에 곧게 떨어진다.'],
   ['pbigyeok', '비격 KSM-120', '120mm 박격포를 높이 쏘아 올려 성벽 바로 앞에 떨어뜨린다. 여덟 발을 쏘면 잠깐 쉰다.'],
+  ['pffg', '평택함', '5인치 함포 · 해성 함대함 · 해룡 함대지 · 충파. 흘수가 얕아 강과 얕은 물에 들어간다. 강이 없는 전장에서는 지도 밖 바다에서 쏜다.'],
+  ['pchunho', 'K30W 천호', '30mm 쌍열 기관포를 눕혀 붉은 예광탄 두 줄기를 쏟아붓는다. 포탑이 적이 많은 쪽을 스스로 겨눈다. 바퀴 여덟으로 빠르게 달린다.'],
   ['cat', '투석기', '성벽과 망루에 돌을 던진다.'],
   ['gwi', '귀갑차', '진주성 동쪽 성벽 밑을 판다. 궤 위에 쇠가죽을 덮었다.'],
   ['seki', '세키부네', '일본 수군의 중형 군선. 판옥선에 달라붙어 올라탄다.'],
@@ -60,7 +62,10 @@ const FOES = [
   ['panok', '판옥선', '조선 수군의 주력. 포를 쏘지만 붙잡히면 오래 버티지 못한다.'],
   ['geobuk', '거북선', '칠천량에 3척이 있다.'],
   ['naru', '나룻배', '청군을 태우고 염하를 건넌다. 뭍에 닿으면 병사를 내리고 돌아가 다시 싣는다.'],
-  ['hongi', '홍이포', '통진 나루에서 강화 쪽 뭍과 조선 전선을 쏜다.']
+  ['hongi', '홍이포', '통진 나루에서 강화 쪽 뭍과 조선 전선을 쏜다.'],
+  ['mongchung', '몽충', '당 수군의 날랜 싸움배. 왜선에 달라붙어 올라탄다.'],
+  ['nuseon', '누선', '당 수군의 큰 배. 누각을 올렸다.'],
+  ['wae', '왜선', '백강 어귀에 모인 왜 수군의 배. 화살로 맞선다.']
 ];
 $('#foe-grid').innerHTML = FOES.map(f => `<article><canvas width="168" height="120" data-spr="${f[0]}" role="img" aria-label="${esc(f[1])} 연필 그림"></canvas><div><h4>${esc(f[1])}</h4><p>${esc(f[2])}</p></div></article>`).join('');
 function foeCards() {
@@ -159,18 +164,18 @@ function later(fn) { A.scr = 'prep'; A.prep = 0; A.prepFn = fn; }
 
 /* ---------- 시작·종료 ---------- */
 const hintOf = w => w.keys.filter(q => q[0] !== '방향키').map(q => `<span><kbd>${q[0]}</kbd>${q[1]}</span>`).join('') + '<span><kbd>↵</kbd>메뉴</span>';
-const HINT_PICK = '<span><kbd>←</kbd><kbd>→</kbd>고르기</span><span><kbd>X</kbd>정하기</span><span><kbd>Z</kbd>뒤로</span>';
+const HINT_PICK = '<span><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd>고르기</span><span><kbd>X</kbd>정하기</span><span><kbd>Z</kbd>뒤로</span>';
 const inGame = () => A.scr === 'game' && !!A.g && A.g.mode === 'play';
 const picking = () => A.scr === 'pickS' || A.scr === 'pickW';
 function liveUI() { $('#setup-panel').hidden = true; $('#hud').hidden = false; $('#board-wrap').classList.add('live'); $('#touchpad').classList.add('on'); $('#full').disabled = false; fit(); $('#board-wrap').focus({ preventScroll: true }); }
 function padLabels(w) {      // 화면 버튼의 작은 글씨를 고른 전투장비에 맞춘다
   const off = !!(w && A.g && A.g.P.off), set = (id, t) => { const el = document.querySelector(id + ' small'); if (el && el.textContent !== t) el.textContent = t; };
-  set('#b-a', !w ? '정하기' : off ? (A.g.L.shipGun ? '함포' : '유도탄') : ['155mm', '120mm', '함포', '기관포', '로켓', '박격포'][A.g.wi]);
-  set('#b-b', !w ? '뒤로' : off ? '쉼' : ['기관총', '기관총', '팰렁스', '로켓', '유도탄', '기관총'][A.g.wi]);
-  set('#b-sel', !w ? '쉼' : off ? '유도탄' : ['조준', '지능탄', '조준', '천검', '조준', '조준'][A.g.wi]);
+  set('#b-a', !w ? '정하기' : off ? (A.g.L.shipGun ? '함포' : A.g.P.ffg ? '해룡' : '유도탄') : ['155mm', '120mm', '함포', '기관포', '로켓', '박격포', '함포', '30mm'][A.g.wi]);
+  set('#b-b', !w ? '뒤로' : off ? '쉼' : ['기관총', '기관총', '팰렁스', '로켓', '유도탄', '기관총', '해성', '탄막'][A.g.wi]);
+  set('#b-sel', !w ? '쉼' : off ? (A.g.P.ffg ? '해룡' : '유도탄') : ['조준', '지능탄', '조준', '천검', '조준', '조준', '조준', '겨눔'][A.g.wi]);
 }
 /* 출전 준비 화면 뒤에서는 전장마다 추천 전투장비가 자동 조종으로 싸운다. 작은 규모로 돌린다 */
-function demoStart() { const i = A.demoI % NSTAGE; A.demo = new DS.Game({ stage: i, weapon: DS.STAGES[i].rec, seed: cfg.seed + A.demoI, scale: 12, demo: true, god: true }); R.prepare(A.demo); }
+function demoStart() { const i = A.demoI % NSTAGE; A.demo = new DS.Game({ stage: i, weapon: DS.STAGES[i].rec[0], seed: cfg.seed + A.demoI, scale: 12, demo: true, god: true }); R.prepare(A.demo); }
 function toPick(sel) {
   A.g = null; A.scr = 'pickS'; A.t = 0; IN.clear(); padLabels(null);
   A.sel = sel == null ? Math.max(0, DS.ORDER.findIndex(id => !A.done[id])) : DS.ORDER.indexOf(sel);      // 고르기 칸은 놓인 차례, 전장 번호는 그대로
@@ -181,7 +186,7 @@ function go() {                       // 출전: 종이 색을 맞추고 전장 
   liveUI(); if (!A.auto) $('#board-wrap').scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
   $('#log').innerHTML = ''; log(`출전. 적 규모 ${cfg.scale}%, 시드 ${cfg.seed}, ${paperName(cfg)} 종이.`);
   result('출전했다.');
-  setPaper(cfg.bg, () => later(() => { toPick(); if (A.auto) { A.si = num('stage', 1, 1, NSTAGE) - 1; A.wi = Q.get('weapon') ? num('weapon', 1, 1, DS.WEAPONS.length) - 1 : DS.STAGES[A.si].rec; battle(); } }));
+  setPaper(cfg.bg, () => later(() => { toPick(); if (A.auto) { A.si = num('stage', 1, 1, NSTAGE) - 1; A.wi = Q.get('weapon') ? num('weapon', 1, 1, DS.WEAPONS.length) - 1 : DS.STAGES[A.si].rec[0]; battle(); } }));
 }
 function battle(state) {              // 고른 전장과 전투장비로 싸움을 연다
   A.scr = 'prep'; A.prep = 0; status('전장을 그리는 중');
@@ -193,7 +198,7 @@ function battle(state) {              // 고른 전장과 전투장비로 싸움
     if (A.auto) { g.mode = 'play'; g.modeT = 0; }
   };
 }
-/* 여섯 전장을 모두 이긴 축하: 팡파르(약 10초)와 꽃비. 결과 화면을 떠나면 함께 멈춘다. 소리를 꺼 두어도 꽃비는 내린다 */
+/* 열 전장을 모두 이긴 축하: 팡파르(약 10초)와 꽃비. 결과 화면을 떠나면 함께 멈춘다. 소리를 꺼 두어도 꽃비는 내린다 */
 function fete(g) { if (!SFX.pomp()) SFX.play('clear'); DHPETALS.start($('.board-stage.ds-board'), { dur: 10.4, alive: () => A.g === g && g.mode === 'win', cut: () => SFX.stop() }); }
 function feteOff() { DHPETALS.stop(); SFX.stop(); }
 function backToSetup() {
@@ -213,7 +218,7 @@ function hud() {
   if (!g) rows = [['적 규모', cfg.scale + '%'], ['시드', cfg.seed], ['종이', paperName(cfg)], ['지킨 전장', DS.ORDER.filter(id => A.done[id]).map(id => DS.STAGES[id].name).join(' · ') || '아직 없다']];
   else {
     const s = g.stats(), u = g.S.unit;
-    rows = [['전장', `${g.S.name} · ${g.S.sub}`], ['전투장비', g.W.name], ['남은 적', `${fmt(s.left)} / ${fmt(s.total)}${u}`], ['내가 물리친 적', `${fmt(s.kills)}${u} (${Math.round(s.share * 100)}%)`], ['아군이 물리친 적', `${fmt(s.aKills)}${u}`], ['달아난 적', `${fmt(s.fled)}${u}`], ['아군', `${fmt(s.ally)} / ${fmt(s.ally0)}${u}`], [g.S.keepName, Math.round(s.keep * 100) + '%'], ['내 포화에 쓰러진 아군', `${fmt(s.ff)}${u}`], ['시간', `${(s.sec / 60) | 0}분 ${s.sec % 60}초`]];
+    rows = [['전장', `${g.S.name} · ${g.S.year} · ${g.S.battle}`], ['전투장비', g.W.name], ['남은 적', `${fmt(s.left)} / ${fmt(s.total)}${u}`], ['내가 물리친 적', `${fmt(s.kills)}${u} (${Math.round(s.share * 100)}%)`], ['아군이 물리친 적', `${fmt(s.aKills)}${u}`], ['달아난 적', `${fmt(s.fled)}${u}`], ['아군', `${fmt(s.ally)} / ${fmt(s.ally0)}${u}`], [g.S.keepName, Math.round(s.keep * 100) + '%'], ['내 포화에 쓰러진 아군', `${fmt(s.ff)}${u}`], ['시간', `${(s.sec / 60) | 0}분 ${s.sec % 60}초`]];
   }
   const html = rows.map(([a, b]) => `<div><span>${a}</span><strong>${esc(b)}</strong></div>`).join('');
   if (html !== hudText) { hudText = html; $('#info-card').innerHTML = html; }
@@ -226,7 +231,7 @@ function observe() {
     A.ended = true; const s = g.stats(), u = g.S.unit;
     log(`${g.mode === 'win' ? '승리' : '패배'}. 내가 물리친 적 ${fmt(s.kills)}${u}(${Math.round(s.share * 100)}%), 아군이 물리친 적 ${fmt(s.aKills)}${u}, 남은 아군 ${fmt(s.ally)}${u}.`);
     status(g.mode === 'win' ? '승리' : '패배', g.mode === 'win' ? '' : 'error'); $('#hint').innerHTML = '<span><kbd>X</kbd>전장 고르기로</span>';
-    if (g.mode === 'win' && !A.god) { const all0 = A.done.every(Boolean); A.done[g.stage] = true; keepDone(); if (!all0 && A.done.every(Boolean)) { A.feteAt = 130; log('여섯 전장을 모두 지켰다.'); } }
+    if (g.mode === 'win' && !A.god) { const all0 = A.done.every(Boolean); A.done[g.stage] = true; keepDone(); if (!all0 && A.done.every(Boolean)) { A.feteAt = 130; log('열 전장을 모두 지켰다.'); } }
   }
 }
 
@@ -357,7 +362,7 @@ function pick(n, horiz, rects, twoTap, cols) {   // 돌려주는 값: 정한 번
   let s = A.sel;
   if (horiz ? inp.ml : inp.mu) s = (s + n - 1) % n;
   if (horiz ? inp.mr : inp.md) s = (s + 1) % n;
-  if (cols && (inp.mu || inp.md)) s = (A.sel + (inp.md ? cols : n - cols)) % n;
+  if (cols && (inp.mu || inp.md)) { const rows = Math.ceil(n / cols), r1 = (((A.sel / cols) | 0) + (inp.md ? 1 : rows - 1)) % rows; s = Math.min(n - 1, r1 * cols + A.sel % cols); }      // 위아래: 같은 칸의 다른 줄로
   if (s !== A.sel) { A.sel = s; SFX.play('tick'); }
   if (inp.tap) for (let i = 0; i < n; i++) { const r = rects[i]; if (inp.tap.x >= r[0] && inp.tap.x <= r[0] + r[2] && inp.tap.y >= r[1] && inp.tap.y <= r[1] + r[3]) { if (twoTap && A.sel !== i) { A.sel = i; SFX.play('tick'); return -1; } A.sel = i; SFX.play('ok'); return i; } }
   if (inp.ok) { SFX.play('ok'); return A.sel; }
@@ -374,12 +379,12 @@ function step() {
   else if (A.scr === 'pickS') {
     if (inp.back && !inp.ok) { SFX.play('tick'); backToSetup(); }      // 고르기의 첫 화면에서 뒤로 가면 출전 준비 화면이다
     else if (inp.pauseEdge && !inp.ok) pickMenu0();
-    else { const c = pick(NSTAGE, true, A.rects, true); if (c >= 0) { A.si = DS.ORDER[c]; A.scr = 'pickW'; A.sel = DS.STAGES[A.si].rec; A.t = 0; $('#day').textContent = '전투장비 고르기'; $('#tile-info').textContent = DS.STAGES[A.si].note; status('전투장비 고르기'); } }
+    else { const c = pick(NSTAGE, true, A.rects, true, DS.STAGE_COLS); if (c >= 0) { A.si = DS.ORDER[c]; A.scr = 'pickW'; A.sel = DS.STAGES[A.si].rec[0]; A.t = 0; $('#day').textContent = '전투장비 고르기'; $('#tile-info').textContent = DS.STAGES[A.si].note; status('전투장비 고르기'); } }
   }
   else if (A.scr === 'pickW') {
     if (inp.back && !inp.ok) { SFX.play('tick'); A.scr = 'pickS'; A.sel = DS.ORDER.indexOf(A.si); A.t = 0; $('#day').textContent = '전장 고르기'; $('#tile-info').textContent = '싸울 전장을 고른다. 두 번 누르거나 X로 정한다.'; status('전장 고르기'); }
     else if (inp.pauseEdge && !inp.ok) pickMenu0();
-    else { const c = pick(DS.WEAPONS.length, true, A.rects, true, 3); if (c >= 0) { A.wi = c; battle(); } }
+    else { const c = pick(DS.WEAPONS.length, true, A.rects, true, DS.WEAPON_COLS); if (c >= 0) { A.wi = c; battle(); } }
   }
   else if (A.scr === 'game') stepGame();
   IN.endStep();
@@ -394,6 +399,7 @@ function stepGame() {
     if (g.t % 12 === 0) hud(); return;
   }
   if (inp.pauseEdge && g.mode === 'play' && !A.auto) { mainMenu(); return; }
+  if (DS.touch && inp.tap && g.mode === 'play' && g.P.ship && !A.auto) inp.spEdge = true;      // 손가락: 함은 전장을 누르면 유도탄을 쏜다
   if (A.auto) g.update(autoPilot(g)); else g.update(inp);
   observe(); if (g.t % 12 === 0) hud();
 }
@@ -412,7 +418,7 @@ function draw() {
     R.title(W / 2, 45, 118); T('역사적 응징의 연필 전쟁', W / 2, 90, 14, 'center', 0.9);
     R.box(104, 102, 192, 42, 3, 0.6, 0.6, 0.8);
     T(`적 규모 ${cfg.scale}% · 시드 ${cfg.seed}`, W / 2, 115, 12.5);
-    T(`전장 여섯 · 전투장비 여섯 · ${paperName(cfg)}`, W / 2, 132, 9.5, 'center', 0.85);
+    T(`전장 열 · 전투장비 여덟 · ${paperName(cfg)}`, W / 2, 132, 9.5, 'center', 0.85);
     if (A.demo) T(A.demo.S.name + ' · ' + A.demo.W.name, 6, DS.VH - 8, 8.5, 'left', 0.8);
     R.stroke([[2, DS.VH + 0.4], [130, DS.VH + 0.9], [270, DS.VH + 0.2], [W - 2, DS.VH + 0.7]], 0.9, 0.85);
     if (((t / 32) | 0) % 2 === 0) T('출전을 누르면 전장을 고른다', W / 2, DS.VH + 10.5, 11.5);

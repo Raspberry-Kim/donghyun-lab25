@@ -18,7 +18,7 @@
     DS.paperIdx = i; DS.PAPER = DS.PAPERS[i].rgb; DS.FILL = DS.PAPERS[i].fill; return true;
   };
   DS.INK = '#222225';
-  DS.RED = '#b3261e';                       // 빨간 색연필. 피에만 쓴다
+  DS.RED = '#b3261e';                       // 빨간 색연필. 피와 천호의 예광탄에 쓴다
 
   function RNG(seed) {
     let s = (seed >>> 0) || 1;

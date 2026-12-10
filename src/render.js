@@ -24,7 +24,7 @@
     const L = this.L = g.L; this.ntx = Math.ceil(L.ww / TILE); this.nty = Math.ceil(L.wh / TILE);
     const kp = L.keep >= 0 ? L.structs[L.keep] : { x: L.ww / 2, y: L.wh / 2 };
     L.structs.forEach(s => {
-      let cx = kp.x, cy = kp.y; if (s.side === 0 && s.kind === 'pal') { cx = kp.x; cy = kp.y; } if (L.camps && s.side === 1 && s.kind === 'pal') { const cp = L.camps[s.x > 1030 ? 1 : 0]; cx = cp.x; cy = cp.y; }
+      let cx = kp.x, cy = kp.y; if (s.side === 0 && s.kind === 'pal') { cx = kp.x; cy = kp.y; } if (L.camps && s.side === 1 && s.kind === 'pal') { let cp = L.camps[0], bd = 1e12; for (const q of L.camps) { const dd = (q.x - s.x) * (q.x - s.x) + (q.y - s.y) * (q.y - s.y); if (dd < bd) { bd = dd; cp = q; } } cx = cp.x; cy = cp.y; }
       s.rot = (Math.sin(s.a) * (s.x - cx) - Math.cos(s.a) * (s.y - cy)) > 0 ? s.a : s.a + PI;
     });
     this.tall = L.structs.filter(s => s.top).map(s => ({ s: s, y: s.y })).concat(L.deco.map(d => ({ d: d, y: d.y }))).sort((a, b) => a.y - b.y);
@@ -175,15 +175,27 @@
       stamp(['......#', '..##..#', '.####.#', '#ooo#.#', '.###..#', '#####.#', '.###..#'], 2, ['.+.+..#', '..+...#']),
       stamp(['..##.....', '.####....', '#ooo#..+.', '.###....+', '#####...+', '.###...+.'], 2, ['.+.+.....', '..+......']),
       stamp(['...##......', '..####.....', '.#ooo#..##.', '..###..###.'].concat(HORSE), 4, HL)],
+    h: [      // 한나라군: 두건에 극을 세운 보병, 쇠뇌수, 기병
+      stamp(['......#', '.##..##', '.####.#', '.ooo..#', '.###..#', '#####.#', '.###..#'], 2, ['.+.+..#', '..+...#']),
+      stamp(['.##......', '.####....', '.ooo..#..', '.########', '#####.#..', '.###.....'], 2, ['.+.+.....', '..+......']),
+      stamp(['...##......', '..####.....', '..ooo#..##.', '..###..###.'].concat(HORSE), 4, HL)],
+    s: [      // 신라군: 깃 둘을 꽂은 투구
+      stamp(['..#.#..', '..###..', '.#####.', '..ooo..', '..###..', '.#####.', '..###..'], 3, FL),
+      stamp(['..#.#....', '..###....', '.#####...', '..ooo..+.', '..###...+', '.#####..+', '..###..+.'], 3, ['..+.+....', '...+.....']),
+      stamp(['...#.#.....', '...###.....', '..#####....', '...ooo..##.', '...###.###.'].concat(HORSE), 4, HL)],
+    c: (() => {      // 중공군: 귀덮개 모자와 솜옷. 소총수와 기관총수
+      const a = stamp(['.###....', '#####...', '#ooo#..#', '.###..#.', '.#####..', '.###....'], 2, ['.+.+....', '..+.....']), b = stamp(['.###.....', '#####....', '#ooo#....', '.########', '.###.....'], 2, ['.+.+.....', '..+......']);
+      return [a, b, a]; })(),
+    k: stamp(['..###..', '.#####.', '..ooo..', '.#####.', '.#####.', '..###..'], 3, FL),      // 국군 · 유엔군: 철모
     a: stamp(['..###..', '..###..', '#######', '..ooo..', '.#ooo#.', '.#ooo#.', '.#ooo#.'], 3, FL)      // 조선군: 갓과 흰 옷
   };
-  DS.HAT = { '몽골군': 'm', '일본군': 'j', '일본 수군': 'j', '청군': 'q', '나당 연합군': 't' };
+  DS.HAT = { '몽골군': 'm', '일본군': 'j', '일본 수군': 'j', '청군': 'q', '나당 연합군': 't', '한나라군': 'h', '신라군': 's', '당 수군': 't', '중공군': 'c' };
   const hexU32 = h => { const v = parseInt(h.slice(1), 16); return (0xff000000 | ((v & 0xff) << 16) | (v & 0xff00) | (v >> 16)) >>> 0; };
   /* 병사 한 명 한 명을 점으로 찍는다 */
   R.soldiers = function (g, cx, cy) {
     const u = this.u32, n = g.n, x = g.x, y = g.y, st = g.st, sd = g.sd, ty = g.ty, tg = g.tg, ps = g.ps, INK = hexU32(DS.INK), PAP = hexU32(DS.FILL), INK2 = (INK & 0x00ffffff) | 0xc8000000, INK3 = (INK & 0x00ffffff) | 0xa0000000;
     u.fill(0);
-    const x0 = cx - 3, x1 = cx + W + 3, y0 = cy - 1, y1 = cy + VH + 3, wob = g.t >> 3, ST = STAMP[DS.HAT[g.S.foe] || 'q'], SA = STAMP.a, kx = g.keepS ? g.keepS.x : 0, C = this.sc3 || (this.sc3 = new Uint32Array(3));
+    const x0 = cx - 3, x1 = cx + W + 3, y0 = cy - 1, y1 = cy + VH + 3, wob = g.t >> 3, ST = STAMP[DS.HAT[g.S.foe] || 'q'], SA = STAMP[g.S.allyHat] || STAMP.a, kx = g.keepS ? g.keepS.x : 0, C = this.sc3 || (this.sc3 = new Uint32Array(3));
     C[1] = INK3; C[2] = PAP;
     for (let i = 0; i < n; i++) {
       if (!st[i]) continue; const X = x[i], Y = y[i]; if (X < x0 || X > x1 || Y < y0 || Y > y1) continue;
@@ -213,7 +225,7 @@
     for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) c.drawImage(this.tile(tx, ty), Math.round((tx * TILE - cx) * S), Math.round((ty * TILE - cy) * S));
     const on = (x, y, m) => x > cx - m && x < cx + W + m && y > cy - m && y < cy + VH + m;
     // 성벽과 목책
-    for (const s of L.structs) { if (s.kind === 'bld' || !on(s.x, s.y, 14)) continue; const d = stage(s), hx = s.hit ? (jr() - 0.5) * 0.9 : 0; this.spr((s.kind === 'pal' ? 'pal' : 'wall') + d, s.x - cx + hx, s.y - cy + hx, d === 3 ? s.a : s.rot, 1, 1, s.v); }
+    for (const s of L.structs) { if (s.kind === 'bld' || !on(s.x, s.y, 14)) continue; const d = stage(s), hx = s.hit ? (jr() - 0.5) * 0.9 : 0; this.spr((s.kind === 'pal' ? (s.art || 'pal') : 'wall') + d, s.x - cx + hx, s.y - cy + hx, d === 3 ? s.a : s.rot, 1, 1, s.v); }
     // 물 위 · 땅 위의 큰 것
     for (const e of g.ents) { if (e.dead || !on(e.x, e.y, 20)) continue;
       if (L.sea || e.wet) { if (Math.abs(e.vx) + Math.abs(e.vy) > 0.12) { const bx = e.x - Math.cos(e.a) * (e.r + 2), by = e.y - Math.sin(e.a) * (e.r + 2); this.stroke([[bx - cx, by - cy - 1.4], [bx - cx - Math.cos(e.a) * 5, by - cy - Math.sin(e.a) * 5 - 2.4]], 0.4, 0.3); this.stroke([[bx - cx, by - cy + 1.4], [bx - cx - Math.cos(e.a) * 5, by - cy - Math.sin(e.a) * 5 + 2.4]], 0.4, 0.3); } this.spr(e.k === 'naru' && !e.load ? 'narue' : e.k, e.x - cx, e.y - cy + (e.side ? Math.sin(t * 0.05 + e.x) * 0.3 : 0), e.a, 1, 1, (t >> 4) + (e.x | 0)); if (e.hq || e.keep) this.ring(e.x - cx, e.y - cy, e.r + 5, 0.5, 0.5, 3); }
@@ -243,15 +255,17 @@
 
   R.vehicle = function (g, cx, cy) {
     const P = g.P, t = g.t, x = P.x - cx, y = P.y - cy, c = this.c, jr = this.jr, st = P.stun > 0, jx = st ? (jr() - 0.5) * 0.6 : 0;
-    if (P.w === 'k9' || P.w === 'k2' || P.w === 'chunmoo' || P.w === 'bigyeok') {
+    if (P.w === 'k9' || P.w === 'k2' || P.w === 'chunmoo' || P.w === 'bigyeok' || P.w === 'chunho') {
       const h = P.w + 'h', tu = P.w + 't', rc = P.w === 'chunmoo' ? 0 : P.fire * 0.35, bk = P.w === 'k9' ? 2 : P.w === 'chunmoo' ? 4 : P.w === 'bigyeok' ? 3 : 0, bd = P.w === 'chunmoo' ? 5 : P.w === 'bigyeok' ? 9 : 20;
       this.spr(h, x + jx, y, P.hd, 1, 1, P.mv ? (t >> 2) : 0);
       this.spr(tu, x + jx - Math.cos(P.td) * rc - Math.cos(P.hd) * bk, y - Math.sin(P.td) * rc - Math.sin(P.hd) * bk, P.td, 1, 1, 0);
-      if (P.fire > 4) this.spr('burst', x - Math.cos(P.hd) * bk + Math.cos(P.td) * bd, y - Math.sin(P.hd) * bk + Math.sin(P.td) * bd, t, 0.36, 0.36, t);
-    } else if (P.w === 'ddg') {
-      if (P.v > 0.1) for (let k = 0; k < 4; k++) { const d = 30 + k * 9 + (t % 9), w = 4 + k * 2.4; this.stroke([[x - Math.cos(P.hd) * d - Math.sin(P.hd) * w, y - Math.sin(P.hd) * d + Math.cos(P.hd) * w], [x - Math.cos(P.hd) * (d + 6) - Math.sin(P.hd) * (w + 1.6), y - Math.sin(P.hd) * (d + 6) + Math.cos(P.hd) * (w + 1.6)]], 0.45, 0.4 - k * 0.08); this.stroke([[x - Math.cos(P.hd) * d + Math.sin(P.hd) * w, y - Math.sin(P.hd) * d - Math.cos(P.hd) * w], [x - Math.cos(P.hd) * (d + 6) + Math.sin(P.hd) * (w + 1.6), y - Math.sin(P.hd) * (d + 6) - Math.cos(P.hd) * (w + 1.6)]], 0.45, 0.4 - k * 0.08); }
-      this.spr('ddg', x + jx, y, P.hd, 1, 1, t >> 4);
-      const gx = x + Math.cos(P.hd) * 20.6, gy = y + Math.sin(P.hd) * 20.6; this.stroke([[gx, gy], [gx + Math.cos(P.td) * 5, gy + Math.sin(P.td) * 5]], 0.9, 1);
+      if (P.w === 'chunho') { if (P.fire > 3) for (const sg of [-1, 1]) this.spr('burst', x + Math.cos(P.td) * 14 - Math.sin(P.td) * 3.1 * sg, y + Math.sin(P.td) * 14 + Math.cos(P.td) * 3.1 * sg, t + sg, 0.2, 0.2, t + sg); }      // 포 둘의 포구 불꽃
+      else if (P.fire > 4) this.spr('burst', x - Math.cos(P.hd) * bk + Math.cos(P.td) * bd, y - Math.sin(P.hd) * bk + Math.sin(P.td) * bd, t, 0.36, 0.36, t);
+    } else if (P.ship) {
+      const hl = P.hl || 24, gl = hl - 3.4;
+      if (P.v > 0.1) for (let k = 0; k < 4; k++) { const d = hl + 6 + k * 9 + (t % 9), w = 4 + k * 2.4; this.stroke([[x - Math.cos(P.hd) * d - Math.sin(P.hd) * w, y - Math.sin(P.hd) * d + Math.cos(P.hd) * w], [x - Math.cos(P.hd) * (d + 6) - Math.sin(P.hd) * (w + 1.6), y - Math.sin(P.hd) * (d + 6) + Math.cos(P.hd) * (w + 1.6)]], 0.45, 0.4 - k * 0.08); this.stroke([[x - Math.cos(P.hd) * d + Math.sin(P.hd) * w, y - Math.sin(P.hd) * d - Math.cos(P.hd) * w], [x - Math.cos(P.hd) * (d + 6) + Math.sin(P.hd) * (w + 1.6), y - Math.sin(P.hd) * (d + 6) - Math.cos(P.hd) * (w + 1.6)]], 0.45, 0.4 - k * 0.08); }
+      this.spr(P.ffg ? 'ffg' : 'ddg', x + jx, y, P.hd, 1, 1, t >> 4);
+      const gx = x + Math.cos(P.hd) * gl, gy = y + Math.sin(P.hd) * gl; this.stroke([[gx, gy], [gx + Math.cos(P.td) * 5, gy + Math.sin(P.td) * 5]], 0.9, 1);
       if (P.fire > 3) this.spr('burst', gx + Math.cos(P.td) * 8, gy + Math.sin(P.td) * 8, t, 0.3, 0.3, t);
     } else {
       c.globalAlpha = 0.16; c.fillStyle = DS.INK; c.beginPath(); c.ellipse((x + 9) * S, (y + 15) * S, 9 * S, 4 * S, P.hd, 0, 6.3); c.fill(); c.globalAlpha = 1;
@@ -261,20 +275,56 @@
   };
 
   /* 조준 표시 */
+  /* 종이색 밑칠: 병사가 빽빽한 곳에서도 표식이 묻히지 않게 한다 */
+  R.halo = function (x, y, r, a) { const c = this.c; c.globalAlpha = a == null ? 0.4 : a; c.fillStyle = DS.FILL; c.beginPath(); c.arc(x * S, y * S, r * S, 0, 6.3); c.fill(); c.globalAlpha = 1; };
+  R.pring = function (x, y, r, lw, a) { const c = this.c; c.globalAlpha = a == null ? 0.85 : a; c.strokeStyle = DS.FILL; c.lineWidth = lw * S; c.beginPath(); c.arc(x * S, y * S, r * S, 0, 6.3); c.stroke(); c.globalAlpha = 1; };
+  R.pline = function (pts, lw, a) { const c = this.c; c.globalAlpha = a == null ? 0.85 : a; c.strokeStyle = DS.FILL; c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = lw * S; c.beginPath(); pts.forEach((q, i) => { if (i) c.lineTo(q[0] * S, q[1] * S); else c.moveTo(q[0] * S, q[1] * S); }); c.stroke(); c.globalAlpha = 1; };
+  R.cross = function (x, y) {      // 조준 십자
+    this.halo(x, y, 7, 0.78); this.pring(x, y, 7, 1.6, 0.9); this.ring(x, y, 7, 0.5, 0.75, 3);
+    this.stroke([[x - 6, y], [x - 1.8, y]], 1.1, 1); this.stroke([[x + 1.8, y], [x + 6, y]], 1.1, 1); this.stroke([[x, y - 6], [x, y - 1.8]], 1.1, 1); this.stroke([[x, y + 1.8], [x, y + 6]], 1.1, 1);
+  };
+  R.bracket = function (x, y, q, lw) {      // 잠근 표적의 네 귀
+    const d4 = [[-1, -1], [1, -1], [1, 1], [-1, 1]], m = Math.max(3, q * 0.45);
+    d4.forEach(d => { const pts = [[x + d[0] * q, y + d[1] * (q - m)], [x + d[0] * q, y + d[1] * q], [x + d[0] * (q - m), y + d[1] * q]]; this.pline(pts, lw + 1.6); this.stroke(pts, lw, 1); });
+  };
+  R.tag = function (txt, x, y, px) {      // 종이색 바탕 위의 작은 글
+    const c = this.c, w = txt.length * px * 0.92 + 4; c.globalAlpha = 0.86; c.fillStyle = DS.FILL; c.fillRect((x - w / 2) * S, (y - px * 0.62) * S, w * S, px * 1.24 * S); c.globalAlpha = 1; this.text(txt, x, y, px, 'center', 1);
+  };
   R.aim = function (g, cx, cy) {
     const P = g.P, t = g.t, c = this.c;
     if (g.mode !== 'play') return;
+    const KX = DS.touch ? 'A' : 'X', KZ = DS.touch ? 'B' : 'Z', KS = DS.touch ? '전장 누르기' : 'Shift', MR = (P.ffg ? K.HR : K.MSL).r;
+    if (P.ship && !P.off && !P.aim) {      // 조타 상태의 함: 함이 스스로 고른 표적을 화면에 적는다
+      const sx = P.x - cx, sy = P.y - cy, gl = (P.hl || 24) - 3.4, gx = sx + Math.cos(P.hd) * gl, gy = sy + Math.sin(P.hd) * gl;
+      if (!P.ffg) { c.setLineDash([1.2 * S, 5 * S]); this.ring(sx, sy, K.PHX_RANGE, 0.4, 0.34, 1); c.setLineDash([]); }
+      P.mt.forEach((q, i) => {      // 유도탄이 떨어질 무리
+        const x = q[0] - cx, y = q[1] - cy; this.halo(x, y, MR, 0.2); this.pring(x, y, MR, 2); c.setLineDash([3 * S, 2.4 * S]); this.ring(x, y, MR, 0.7, 0.8, i + ((t >> 4) & 3)); c.setLineDash([]);
+        this.tag(P.ffg ? '해룡' : String(i + 1), x, y - MR - 1, 7.5);
+      });
+      if (P.mt.length) this.tag(KS + (P.ffg ? ' 해룡 발사' : ' 유도탄 ' + Math.min(P.mt.length, P.am3) + '발'), sx, sy - 15, 7);
+      if (P.ht) { const x = P.ht.x - cx, y = P.ht.y - cy, q = (P.ht.r || 8) + 7 + Math.sin(t * 0.2), pts = [[x, y - q], [x + q, y], [x, y + q], [x - q, y], [x, y - q]]; this.pline(pts, 2.2); this.stroke(pts, 0.7, 0.95); this.tag(KZ + ' 해성', x, y + q + 5, 7); }
+      if (P.lock) {
+        const x = P.ax - cx, y = P.ay - cy, q = (P.lock === 1 && P.gt ? (P.gt.r || 6) : 5) + 4 + Math.sin(t * 0.2);
+        this.pline([[gx, gy], [x, y]], 1.6, 0.5); c.setLineDash([1.5 * S, 3 * S]); this.stroke([[gx, gy], [x, y]], 0.5, 0.75); c.setLineDash([]);
+        if (P.lock === 2) { this.halo(x, y, K.G5.r, 0.22); this.pring(x, y, K.G5.r, 1.8); this.ring(x, y, K.G5.r, 0.6, 0.75, (t >> 4) & 3); }
+        this.bracket(x, y, q, 0.8); this.tag(KX + ' 함포', x, y - q - 5, 7);
+      }
+    }
     if (P.aim) {
-      const r = P.w === 'k9' ? (P.shell ? K.DP.r : K.HE.r) : P.w === 'chunmoo' ? K.CM_SPREAD + K.R130.r : P.w === 'bigyeok' ? K.MT.r : P.off ? (g.L.shipGun ? K.G5.r : K.MSL.r) : K.G5.r, x = P.ax - cx, y = P.ay - cy;
-      c.setLineDash([3 * S, 2.4 * S]); this.ring(x, y, r, 0.55, 0.6, (t >> 4) & 3); c.setLineDash([]);
-      if (P.off) this.ring(x, y, K.MSL.r, 0.35, 0.3, 2); else if (P.w === 'chunmoo') this.ring(x, y, K.R239.r, 0.35, 0.3, 2);
-      this.stroke([[x - 5, y], [x - 1.6, y]], 0.8, 0.95); this.stroke([[x + 1.6, y], [x + 5, y]], 0.8, 0.95); this.stroke([[x, y - 5], [x, y - 1.6]], 0.8, 0.95); this.stroke([[x, y + 1.6], [x, y + 5]], 0.8, 0.95);
-      if (Math.hypot(P.ax - P.x, P.ay - P.y) < (P.w === 'k9' ? 34 : P.w === 'chunmoo' ? K.CM_MIN : P.w === 'bigyeok' ? K.BG_MIN : 0)) this.text('너무 가깝다', x, y - r - 5, 8, 'center', 0.9);
-    } else if (P.w === 'k2') { const x = P.x - cx, y = P.y - cy; c.setLineDash([1.5 * S, 4 * S]); this.stroke([[x + Math.cos(P.td) * 24, y + Math.sin(P.td) * 24], [x + Math.cos(P.td) * 110, y + Math.sin(P.td) * 110]], 0.4, 0.4); c.setLineDash([]); }
-    else if (P.w === 'lah') { const x = P.x - cx + Math.cos(P.hd) * 120, y = P.y - cy + Math.sin(P.hd) * 120; this.ring(x, y, 5, 0.5, 0.5, 1); this.stroke([[x - 2, y], [x + 2, y]], 0.5, 0.7); this.stroke([[x, y - 2], [x, y + 2]], 0.5, 0.7); }
-    else if (P.w === 'ddg' && P.lock) { const x = P.ax - cx, y = P.ay - cy, q = 7 + Math.sin(t * 0.2); [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(d => this.stroke([[x + d[0] * q, y + d[1] * (q - 3)], [x + d[0] * q, y + d[1] * q], [x + d[0] * (q - 3), y + d[1] * q]], 0.6, 0.85)); }
+      const r = P.w === 'k9' ? (P.shell ? K.DP.r : K.HE.r) : P.w === 'chunmoo' ? K.CM_SPREAD + K.R130.r : P.w === 'bigyeok' ? K.MT.r : P.off ? (g.L.shipGun ? K.G5.r : MR) : K.G5.r, x = P.ax - cx, y = P.ay - cy;
+      this.halo(x, y, r, r > 40 ? 0.18 : 0.26); this.pring(x, y, r, 2.2);
+      c.setLineDash([3 * S, 2.4 * S]); this.ring(x, y, r, 0.8, 0.85, (t >> 4) & 3); c.setLineDash([]);
+      if (P.off || P.ship) { this.pring(x, y, MR, 1.4, 0.6); this.ring(x, y, MR, 0.4, 0.45, 2); } else if (P.w === 'chunmoo') { this.pring(x, y, K.R239.r, 1.4, 0.6); this.ring(x, y, K.R239.r, 0.4, 0.45, 2); }
+      this.cross(x, y);
+      if (Math.hypot(P.ax - P.x, P.ay - P.y) < (P.w === 'k9' ? 34 : P.w === 'chunmoo' ? K.CM_MIN : P.w === 'bigyeok' ? K.BG_MIN : 0)) this.tag('너무 가깝다', x, y - r - 5, 8);
+    } else if (P.w === 'k2') { const x = P.x - cx, y = P.y - cy, pts = [[x + Math.cos(P.td) * 24, y + Math.sin(P.td) * 24], [x + Math.cos(P.td) * 110, y + Math.sin(P.td) * 110]]; this.pline(pts, 1.8, 0.55); c.setLineDash([1.5 * S, 4 * S]); this.stroke(pts, 0.6, 0.8); c.setLineDash([]); }
+    else if (P.w === 'chunho') {      // 포탑이 겨눈 줄. 자동으로 표적을 잡았으면 그 줄 끝에 표식을 단다
+      const x = P.x - cx, y = P.y - cy, far = !P.man && P.tq ? Math.max(40, Math.min(K.CH_RANGE, P.tz)) : 110, pts = [[x + Math.cos(P.td) * 20, y + Math.sin(P.td) * 20], [x + Math.cos(P.td) * far, y + Math.sin(P.td) * far]]; this.pline(pts, 1.8, 0.55); c.setLineDash([1.5 * S, 4 * S]); this.stroke(pts, 0.6, 0.8); c.setLineDash([]);
+      if (!P.man && P.tq) { const q = 5 + Math.sin(t * 0.2); this.bracket(pts[1][0], pts[1][1], q, 0.8); }
+    }
+    else if (P.w === 'lah') { const x = P.x - cx + Math.cos(P.hd) * 120, y = P.y - cy + Math.sin(P.hd) * 120; this.halo(x, y, 6, 0.6); this.pring(x, y, 5.4, 1.8); this.ring(x, y, 5.4, 0.7, 0.9, 1); this.stroke([[x - 2.4, y], [x + 2.4, y]], 0.7, 0.95); this.stroke([[x, y - 2.4], [x, y + 2.4]], 0.7, 0.95); }
     // 화면 밖의 지킬 곳을 가리킨다
-    const kp = g.keepS || g.keepE; if (kp && (kp.x < cx || kp.x > cx + W || kp.y < cy || kp.y > cy + VH)) { const a = Math.atan2(kp.y - (cy + VH / 2), kp.x - (cx + W / 2)), ex = Math.max(14, Math.min(W - 14, W / 2 + Math.cos(a) * 400)), ey = Math.max(22, Math.min(VH - 12, VH / 2 + Math.sin(a) * 400)); this.stroke([[ex - Math.cos(a - 0.5) * 6, ey - Math.sin(a - 0.5) * 6], [ex, ey], [ex - Math.cos(a + 0.5) * 6, ey - Math.sin(a + 0.5) * 6]], 0.9, 0.9); this.text(g.S.keepName, ex - Math.cos(a) * 12, ey - Math.sin(a) * 10, 7.5, 'center', 0.85); }
+    const kp = g.keepS || g.keepE; if (kp && (kp.x < cx || kp.x > cx + W || kp.y < cy || kp.y > cy + VH)) { const a = Math.atan2(kp.y - (cy + VH / 2), kp.x - (cx + W / 2)), ex = Math.max(14, Math.min(W - 14, W / 2 + Math.cos(a) * 400)), ey = Math.max(22, Math.min(VH - 12, VH / 2 + Math.sin(a) * 400)); this.stroke([[ex - Math.cos(a - 0.5) * 6, ey - Math.sin(a - 0.5) * 6], [ex, ey], [ex - Math.cos(a + 0.5) * 6, ey - Math.sin(a + 0.5) * 6]], 0.9, 0.9); this.tag(g.S.keepName, ex - Math.cos(a) * 12, ey - Math.sin(a) * 10, 7.5); }
   };
 
   R.effects = function (g, cx, cy, on) {
@@ -287,10 +337,15 @@
         case 'dust': { const s = e.s * (0.6 + k * 0.9); this.spr('dust', x, y, 0, s, s, (e.t >> 3) + (e.x | 0), 0.75 * (1 - k * k)); break; }
         case 'puff': this.spr('puff', x, y - k * 3, 0, e.s * (0.7 + k), e.s * (0.7 + k), e.t >> 2, 0.8 * (1 - k)); break;
         case 'deb': case 'stick': case 'drop': c.globalAlpha = 0.2; c.fillStyle = DS.INK; c.fillRect((x - 0.6) * S, (y - 0.3) * S, 1.4 * S, 0.7 * S); c.globalAlpha = 1; this.spr(e.k, x, y - e.z, e.a, e.s, e.s, 0); break;
-        case 'body': c.globalAlpha = 0.2; c.fillStyle = DS.INK; c.fillRect((x - 0.8) * S, (y - 0.3) * S, 1.6 * S, 0.7 * S); c.globalAlpha = 1; this.spr(e.side ? 'bodyA' : 'bodyE' + (DS.HAT[g.S.foe] || 'q'), x, y - e.z, e.a, 1, 1, 0); if ((e.t & 3) === 0) { c.fillStyle = DS.RED; c.globalAlpha = 0.8; c.fillRect((x - e.vx * 2) * S, (y - e.z + 1.5) * S, 2, 3); c.globalAlpha = 1; } break;
+        case 'body': c.globalAlpha = 0.2; c.fillStyle = DS.INK; c.fillRect((x - 0.8) * S, (y - 0.3) * S, 1.6 * S, 0.7 * S); c.globalAlpha = 1; this.spr(e.side ? 'bodyA' + (g.S.allyHat || '') : 'bodyE' + (DS.HAT[g.S.foe] || 'q'), x, y - e.z, e.a, 1, 1, 0); if ((e.t & 3) === 0) { c.fillStyle = DS.RED; c.globalAlpha = 0.8; c.fillRect((x - e.vx * 2) * S, (y - e.z + 1.5) * S, 2, 3); c.globalAlpha = 1; } break;
         case 'blood': c.strokeStyle = DS.RED; c.lineCap = 'round'; c.globalAlpha = 0.9; c.lineWidth = 1 + e.s * 1.1; c.beginPath(); c.moveTo(x * S, (y - e.z) * S); c.lineTo((x - e.vx * 1.8) * S, (y - e.z + e.vz * 1.8 - e.vy * 1.8) * S); c.stroke(); c.globalAlpha = 1; break;
         case 'splash': this.spr('splash', x, y - 6 * e.s, 0, e.s, e.s, Math.min(2, (k * 3) | 0), 1 - k * k); break;
         case 'trace': this.stroke([[x, y], [e.x2 - cx, e.y2 - cy]], e.w, 0.75 * (1 - k)); break;
+        case 'tr30': {      // 30mm 예광탄: 빨간 색연필의 짧은 줄이 날아가고, 지나간 자리에 옅은 줄이 남는다
+          const k1 = Math.min(1, (e.t + 1) / e.T), k0 = Math.max(0, k1 - Math.max(0.22, 26 / (Math.hypot(e.x2 - e.x, e.y2 - e.y) + 1))), dx = e.x2 - e.x, dy = e.y2 - e.y;
+          c.strokeStyle = DS.RED; c.lineCap = 'round'; c.globalAlpha = 0.16; c.lineWidth = 0.5 * S; c.beginPath(); c.moveTo(x * S, y * S); c.lineTo((x + dx * k1) * S, (y + dy * k1) * S); c.stroke();
+          c.globalAlpha = 0.9; c.lineWidth = 1.1 * S; c.beginPath(); c.moveTo((x + dx * k0) * S, (y + dy * k0) * S); c.lineTo((x + dx * k1) * S, (y + dy * k1) * S); c.stroke(); c.globalAlpha = 1; break;
+        }
         case 'arrow': { const ax = x + (e.x2 - e.x) * k, ay = y + (e.y2 - e.y) * k - Math.sin(k * PI) * 5, bx = x + (e.x2 - e.x) * Math.max(0, k - 0.16), by = y + (e.y2 - e.y) * Math.max(0, k - 0.16) - Math.sin(Math.max(0, k - 0.16) * PI) * 5; this.stroke([[bx, by], [ax, ay]], 0.4, 0.8); break; }
         case 'sink': this.spr(e.art, x, y + k * 3, e.a + k * 0.5, 1 - k * 0.45, 1 - k * 0.45, 0, (1 - k) * 0.8); if (e.t % 12 === 0) this.ring(x, y, 4 + k * 10, 0.4, 0.4 * (1 - k), e.t); break;
         case 'txt': { const s = e.s * (k < 0.18 ? 0.5 + k / 0.18 * 0.7 : 1.2 - Math.min(0.2, (k - 0.18) * 0.6)); c.save(); c.translate(x * S, (y - k * 8) * S); c.rotate(e.a); c.scale(s, s); c.translate(-x * S, -(y - k * 8) * S); this.text(e.txt, x, y - k * 8, 15, 'center', k > 0.7 ? (1 - k) / 0.3 : 1); c.restore(); break; }
@@ -330,8 +385,10 @@
     if (P.w === 'k2') return '120mm · 지능탄 ' + P.am3;
     if (P.w === 'chunmoo') return '로켓 ' + (P.rl1 ? '싣는 중' : P.am1) + ' · 유도탄 ' + (P.rl2 ? '싣는 중' : P.am2) + (P.aim ? '' : ' · 기동');
     if (P.w === 'bigyeok') return '박격포 ' + (P.rl1 ? '쉼' : P.am1) + ' · ' + (P.aim ? '조준' : '기동');
+    if (P.w === 'chunho') return '30mm ' + (P.rl1 ? '싣는 중' : P.am1) + ' · 겨눔 ' + (P.man ? '수동' : '자동');
     if (P.w === 'lah') return '로켓 ' + (P.rl2 ? '채우는 중' : P.am2) + ' · 천검 ' + (P.rl3 ? '다는 중' : P.am3);
-    if (P.off) return (g.L.shipGun ? '함포 · ' : '') + '유도탄 ' + P.am3 + ' · 지도 밖 바다';
+    if (P.off) return (g.L.shipGun ? '함포 · ' : '') + (P.ffg ? '해룡 ' : '유도탄 ') + P.am3 + ' · 지도 밖 바다';
+    if (P.ffg) return '해성 ' + P.am2 + ' · 해룡 ' + P.am3 + ' · ' + (P.aim ? '조준' : '조타');
     return '유도탄 ' + P.am3 + ' · ' + (P.aim ? '조준' : '조타');
   };
   R.hud = function (g) {
@@ -358,19 +415,18 @@
     }
     if (g.mode === 'brief') {
       this.wash(0.55); this.box(70, 30, 260, 150, 3, 0.9, 0.85, 0.74);
-      this.text(S_.sub, W / 2, 43, 10, 'center', 0.85); this.text(S_.name, W / 2, 61, 22, 'center');
+      this.text(S_.year + ' · ' + S_.battle, W / 2, 43, 10, 'center', 0.85); this.text(S_.name, W / 2, 61, 22, 'center');
       this.stroke([[130, 75], [200, 77], [270, 74.5]], 0.8, 0.7);
       this.text(S_.foe + ' ' + fmt(st.total) + S_.unit + ' · 아군 ' + fmt(st.ally0) + S_.unit, W / 2, 87, 11, 'center');
-      this.text(g.W.name + ' — ' + g.W.main + (P.off ? ' (지도 밖 바다에서)' : ''), W / 2, 102, 10.5, 'center', 0.95);
-      const ks = g.W.keys.filter(q => !DS.touch || q[0] !== 'Shift'), tk = { '방향키': '십자', '← →': '십자 좌우', '↑ ↓': '십자 위아래', X: 'A', Z: 'B', C: '전환', Shift: 'Shift' };
-      const ln = ks.map(q => (DS.touch ? tk[q[0]] : q[0]) + ' ' + q[1]); const half = Math.ceil(ln.length / 2);
-      this.text(ln.slice(0, half).join(' · '), W / 2, 118, 8.5, 'center', 0.88); if (ln.length > half) this.text(ln.slice(half).join(' · '), W / 2, 130, 8.5, 'center', 0.88);
-      this.text(DS.josa(S_.keepName, '이', '가') + ' 무너지면 진다. ' + DS.josa(S_.foe, '을', '를') + ' 모두 물리치면 이긴다.', W / 2, 146, 9, 'center', 0.85);
-      this.text('내 포탄은 아군과 성벽도 가리지 않는다.', W / 2, 157, 8.5, 'center', 0.8);
+      this.text(g.W.name, W / 2, 101, 11, 'center', 0.95);
+      this.fit(DS.josa(S_.keepName, '이', '가') + ' 무너지면 진다. ' + DS.josa(S_.foe, '을', '를') + ' 모두 물리치면 이긴다.', W / 2, 116, 9, 248, 'center', 0.88);
+      this.text('내 포탄은 아군과 성벽도 가리지 않는다.', W / 2, 127, 8.5, 'center', 0.8);
+      this.stroke([[150, 134.4], [200, 135.2], [250, 134]], 0.5, 0.45);
+      this.fit(S_.mean[0], W / 2, 143, 8.5, 248, 'center', 0.92); this.fit(S_.mean[1], W / 2, 154, 8.5, 248, 'center', 0.92);
       if (((g.modeT / 30) | 0) % 2 === 0) this.text(DS.touch ? '화면을 누르면 나선다' : 'X 또는 Enter로 나선다', W / 2, 171, 10, 'center');
     } else if ((g.mode === 'win' || g.mode === 'lose') && g.modeT > 100) {
       const a = Math.min(1, (g.modeT - 100) / 30), win = g.mode === 'win', mm = (st.sec / 60) | 0, ss = st.sec % 60; this.wash(a * 0.55); this.box(76, 26, 248, 158, 4, 0.9, 0.85 * a, 0.76 * a);
-      this.text(win ? '승리' : '패배', W / 2, 44, 24, 'center', a); this.text(win ? (S_.sea ? '조선 수군을 지켰다' : DS.josa(S_.name.split(' ')[0], '을', '를') + ' 지켰다') : g.why, W / 2, 63, 10.5, 'center', a * 0.9);
+      this.text(win ? '승리' : '패배', W / 2, 44, 24, 'center', a); this.text(win ? (S_.sea ? DS.josa(S_.fleet || '조선 수군', '을', '를') + ' 지켰다' : DS.josa(S_.name.split(' ')[0], '을', '를') + ' 지켰다') : g.why, W / 2, 63, 10.5, 'center', a * 0.9);
       this.stroke([[130, 73], [200, 75], [270, 72.5]], 0.8, 0.7 * a);
       const rows = [['내가 물리친 적', fmt(st.kills) + S_.unit + ' (' + Math.round(st.share * 100) + '%)'], ['아군이 물리친 적', fmt(st.aKills) + S_.unit], ['달아난 적', fmt(st.fled) + S_.unit], ['남은 아군', fmt(st.ally) + ' / ' + fmt(st.ally0) + S_.unit], ['내 포화에 쓰러진 아군', fmt(st.ff) + S_.unit], ['걸린 시간', mm + '분 ' + ss + '초']];
       rows.forEach((r, i) => { if (g.modeT > 115 + i * 12) { this.text(r[0], 128, 86 + i * 11.4, 9.5, 'left', a * 0.9); this.text(r[1], 272, 86 + i * 11.4, 9.5, 'right', a); } });
@@ -384,50 +440,48 @@
   R.fit = function (txt, x, y, px, wmax, align, alpha) {      // 폭에 맞게 글자를 줄여 쓴다
     const c = this.c; c.font = '700 ' + Math.round(px * S) + 'px ' + DS.FONT; const w = c.measureText(txt).width / S; this.text(txt, x, y, w > wmax ? Math.max(5.5, px * wmax / w) : px, align, alpha);
   };
-  R.menuStage = function (sel, t, done) {      // 전장 여섯. 누를 수 있는 자리를 돌려준다
+  R.menuStage = function (sel, t, done) {      // 전장 열. 다섯씩 두 줄. 누를 수 있는 자리를 돌려준다
     const c = this.c; c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(this.paper, 0, 0);
     this.text('전장 고르기', W / 2, 17, 17, 'center'); this.stroke([[150, 28], [200, 29.4], [250, 27.6]], 0.7, 0.6);
-    const N = DS.STAGES.length, rects = [], gap = 4, cw = Math.floor((W - 12 - gap * (N - 1)) / N), x0 = (W - (cw * N + gap * (N - 1))) / 2, y0 = 36, ch = 158, KA = ['gwana0', 'chok0', 'flag', 'haeng0', 'gate0', 'gung0'], tw = cw - 8;
+    const NC = DS.STAGE_COLS, rects = [], gap = 4, cw = Math.floor((W - 12 - gap * (NC - 1)) / NC), x0 = (W - (cw * NC + gap * (NC - 1))) / 2, y0 = 33, ch = 80, KA = ['gwana0', 'chok0', 'flag', 'haeng0', 'gate0', 'gung0', 'wgung0', 'bon0', 'waeflag', 'cp0'], tw = cw - 8;
     DS.ORDER.forEach((id, i) => {      // i는 놓인 차례, id는 전장 번호
-      const s = DS.STAGES[id], x = x0 + i * (cw + gap), on = i === sel, mx = x + cw / 2; rects.push([x, y0, cw, ch]);
-      this.box(x, y0, cw, ch, 20 + i, on ? 1.3 : 0.6, on ? 0.95 : 0.5, on ? 0.55 : 0.2);
-      if (on) this.box(x - 1.6, y0 - 1.6, cw + 3.2, ch + 3.2, 40 + i + ((t >> 4) & 1), 0.6, 0.6);
-      const wave = (wx, wy, n) => { for (let k = 0; k < n; k++) this.stroke([[wx + k * 11, wy + (k & 1) * 3], [wx + 4 + k * 11, wy - 1.4 + (k & 1) * 3], [wx + 8 + k * 11, wy + (k & 1) * 3]], 0.4, 0.4); };
-      if (s.sea) { wave(x + 9, y0 + 44, Math.floor((cw - 14) / 11)); this.spr('flag', mx, y0 + 30, -0.08, 1.5, 1.5, 0, on ? 1 : 0.7); this.spr('seki', x + 14, y0 + 18, 0.5, 1.2, 1.2, 0, on ? 0.9 : 0.6); this.spr('seki', x + cw - 14, y0 + 40, 2.7, 1.2, 1.2, 0, on ? 0.9 : 0.6); }
-      else if (s.strait) { wave(x + cw * 0.46, y0 + 22, 3); wave(x + cw * 0.5, y0 + 44, 3); this.up('gate0', x + cw * 0.27, y0 + 48, on ? 1 : 0.7, 0, 0.95); this.spr('naru', x + cw * 0.74, y0 + 20, PI + 0.1, 1.5, 1.5, 0, on ? 1 : 0.65); this.spr('naru', x + cw * 0.64, y0 + 36, PI - 0.1, 1.5, 1.5, 0, on ? 1 : 0.65); }
-      else { const a = ART.get(KA[id]), k = Math.min(1.3, (cw - 12) / a.w); this.up(KA[id], mx, y0 + 48, on ? 1 : 0.7, 0, k); }
-      this.fit(s.name, mx, y0 + 62, 15, tw, 'center', on ? 1 : 0.75);
-      this.fit(s.sub.split(' · ')[0], mx, y0 + 76, 8, tw, 'center', 0.8);
-      this.fit((s.sub.split(' · ')[1] || ''), mx, y0 + 86, 7.5, tw, 'center', 0.7);
-      this.stroke([[x + 10, y0 + 93], [x + cw - 10, y0 + 93.6]], 0.4, 0.4);
-      this.text(s.foe, mx, y0 + 102, 9, 'center', 0.9); this.fit(fmt(s.enemy) + s.unit, mx, y0 + 114, 13, tw, 'center');
-      this.fit('아군 ' + fmt(s.ally) + s.unit, mx, y0 + 127, 8.5, tw, 'center', 0.85);
-      if (s.rec2 == null) this.fit('추천1 ' + DS.WEAPONS[s.rec].short, mx, y0 + 142.6, 8.5, tw, 'center', 0.9);
-      else { this.fit('추천1 ' + DS.WEAPONS[s.rec].short, mx, y0 + 138, 8.5, tw, 'center', 0.9); this.fit('추천2 ' + DS.WEAPONS[s.rec2].short, mx, y0 + 147.4, 8.5, tw, 'center', 0.9); }
-      if (done && done[id]) { this.ring(x + cw - 12, y0 + 12, 7.6, 0.9, 0.85, i); this.text('승', x + cw - 12, y0 + 12.4, 9, 'center'); }
-      this.text(String(i + 1), x + 8, y0 + 9, 9, 'center', 0.6);
+      const s = DS.STAGES[id], x = x0 + (i % NC) * (cw + gap), y = y0 + ((i / NC) | 0) * (ch + 4), on = i === sel, mx = x + cw / 2, al = on ? 1 : 0.7; rects.push([x, y, cw, ch]);
+      this.box(x, y, cw, ch, 20 + i, on ? 1.3 : 0.6, on ? 0.95 : 0.5, on ? 0.55 : 0.2);
+      if (on) this.box(x - 1.6, y - 1.6, cw + 3.2, ch + 3.2, 40 + i + ((t >> 4) & 1), 0.6, 0.6);
+      const wave = (wx, wy, n) => { for (let k = 0; k < n; k++) this.stroke([[wx + k * 9, wy + (k & 1) * 2], [wx + 3 + k * 9, wy - 1.2 + (k & 1) * 2], [wx + 6 + k * 9, wy + (k & 1) * 2]], 0.4, 0.4); };
+      if (s.sea) { wave(x + 14, y + 25, Math.floor((cw - 26) / 9)); this.spr(KA[id], mx, y + 17, -0.08, 0.9, 0.9, 0, al); this.spr(s.ships[0], x + 17, y + 10, 0.5, 0.8, 0.8, 0, al * 0.9); this.spr(s.ships[0], x + cw - 15, y + 23, 2.7, 0.8, 0.8, 0, al * 0.9); }
+      else if (s.strait) { wave(x + cw * 0.46, y + 12, 3); wave(x + cw * 0.5, y + 25, 3); this.up('gate0', x + cw * 0.27, y + 27, al, 0, 0.56); this.spr('naru', x + cw * 0.74, y + 11, PI + 0.1, 0.9, 0.9, 0, al); this.spr('naru', x + cw * 0.64, y + 21, PI - 0.1, 0.9, 0.9, 0, al); }
+      else { const a = ART.get(KA[id]), k = Math.min(0.75, (cw - 22) / a.w, 23 / a.h); this.up(KA[id], mx, y + 27, al, 0, k); }
+      this.fit(s.name, mx, y + 35.4, 12.5, tw, 'center', on ? 1 : 0.8);
+      this.fit(s.year, mx, y + 46, 8, tw, 'center', 0.85);
+      this.fit(s.battle, mx, y + 54.6, 7, tw, 'center', 0.8);
+      this.stroke([[x + 8, y + 60], [x + cw - 8, y + 60.5]], 0.4, 0.4);
+      this.fit(s.foe + ' ' + fmt(s.enemy) + s.unit, mx, y + 66.4, 8.5, tw, 'center', 0.95);
+      this.fit('아군 ' + fmt(s.ally) + s.unit, mx, y + 75, 7.5, tw, 'center', 0.82);
+      if (done && done[id]) { this.ring(x + cw - 9, y + 9, 6.4, 0.9, 0.85, i); this.text('승', x + cw - 9, y + 9.4, 8, 'center'); }
+      this.text(String(i + 1), x + 7, y + 8, 8.5, 'center', 0.6);
     });
-    this.text(DS.touch ? '카드를 누르면 고르고, 한 번 더 누르면 정한다 · B 뒤로' : '← → 고르기 · X 또는 Enter 정하기 · Z 뒤로', W / 2, 206, 9.5, 'center', 0.9);
+    this.text(DS.touch ? '카드를 누르면 고르고, 한 번 더 누르면 정한다 · B 뒤로' : '방향키 고르기 · X 또는 Enter 정하기 · Z 뒤로', W / 2, 208, 9.5, 'center', 0.9);
     return rects;
   };
   R.menuWeapon = function (si, sel, t) {
     const c = this.c, s = DS.STAGES[si]; c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(this.paper, 0, 0);
     this.text(s.name + ' — 전투장비 고르기', W / 2, 17, 17, 'center'); this.stroke([[130, 28], [200, 29.4], [270, 27.6]], 0.7, 0.6);
-    const rects = [], NC = 3, gap = 5, cw = Math.floor((W - 12 - gap * (NC - 1)) / NC), x0 = (W - (cw * NC + gap * (NC - 1))) / 2, y0 = 34, ch = 78, PA = ['pk9', 'pk2', 'pddg', 'plah', 'pchunmoo', 'pbigyeok'];      // 여섯 장을 세 장씩 두 줄로 놓는다
+    const rects = [], NC = DS.WEAPON_COLS, N = DS.WEAPONS.length, gap = 4, cw = Math.floor((W - 12 - gap * (NC - 1)) / NC), x0 = (W - (cw * NC + gap * (NC - 1))) / 2, y0 = 33, ch = 80, PA = ['pk9', 'pk2', 'pddg', 'plah', 'pchunmoo', 'pbigyeok', 'pffg', 'pchunho'], land = !s.sea && !s.strait, river = DS.FFG_RIVER.indexOf(si) >= 0;      // 여덟 장을 넷씩 두 줄로 놓는다
     DS.WEAPONS.forEach((w, i) => {
-      const x = x0 + (i % NC) * (cw + gap), y = y0 + ((i / NC) | 0) * (ch + 4), on = i === sel, off = w.key === 'ddg' && !s.sea && !s.strait, bad = s.sea && w.key !== 'ddg' && w.key !== 'lah', lx = x + 34, rx = x + 72; rects.push([x, y, cw, ch]);
+      const row = (i / NC) | 0, inRow = Math.min(NC, N - row * NC), x = x0 + (i % NC) * (cw + gap) + (NC - inRow) * (cw + gap) / 2, y = y0 + row * (ch + 4), on = i === sel, off = land && (w.key === 'ddg' || (w.key === 'ffg' && !river)), riv = land && w.key === 'ffg' && river, bad = s.sea && w.key !== 'ddg' && w.key !== 'ffg' && w.key !== 'lah', lx = x + 27, rx = x + 54; rects.push([x, y, cw, ch]);
       this.box(x, y, cw, ch, 60 + i, on ? 1.3 : 0.6, on ? 0.95 : 0.5, on ? 0.55 : 0.2);
       if (on) this.box(x - 1.6, y - 1.6, cw + 3.2, ch + 3.2, 80 + i + ((t >> 4) & 1), 0.6, 0.6);
-      this.spr(PA[i], lx, y + 21 + (on ? Math.sin(t * 0.08) * 0.6 : 0), 0, 0.52, 0.52, 0, on ? 1 : 0.65);
-      this.fit(w.name, lx, y + 43, 11.5, 56, 'center', on ? 1 : 0.75); this.text(w.kind, lx, y + 53, 7.5, 'center', 0.75);
-      BAR.forEach((b, k) => { this.text(b, rx, y + 26 + k * 8.4, 7, 'left', 0.8); for (let q = 0; q < 3; q++) { c.globalAlpha = q < w.bars[k] ? 0.8 : 0.16; c.fillStyle = DS.INK; c.fillRect((rx + 24 + q * 9) * S, (y + 23.8 + k * 8.4) * S, 7.6 * S, 4.2 * S); } c.globalAlpha = 1; });
-      this.fit('X ' + w.main + ' · Z ' + w.sub, x + cw / 2, y + 61.4, 7.2, cw - 10, 'center', 0.9);
-      this.fit('C ' + w.sel + (w.sp !== '—' ? ' · Shift ' + w.sp : ''), x + cw / 2, y + 70.4, 7.2, cw - 10, 'center', 0.9);
-      if (s.rec === i || s.rec2 === i) { this.ring(x + cw - 15, y + 12, 11, 0.9, 0.85, i, 0.72); this.text(s.rec === i ? '추천1' : '추천2', x + cw - 15, y + 12.4, 7, 'center'); }
-      if (off || bad) this.fit(off ? '지도 밖 바다에서 쏜다' : '섬 기슭에서 쏜다', rx + 24, y + 51, 7, 50, 'center', 0.95);
-      this.text(String(i + 1), x + 8, y + 9, 9, 'center', 0.6);
+      this.spr(PA[i], lx, y + 22 + (on ? Math.sin(t * 0.08) * 0.6 : 0), 0, 0.42, 0.42, 0, on ? 1 : 0.65);
+      this.fit(w.name, lx, y + 41, 10.5, 48, 'center', on ? 1 : 0.75); this.text(w.kind, lx, y + 50.4, 7, 'center', 0.75);
+      BAR.forEach((b, k) => { this.text(b, rx, y + 27 + k * 7.6, 6.5, 'left', 0.8); for (let q = 0; q < 3; q++) { c.globalAlpha = q < w.bars[k] ? 0.8 : 0.16; c.fillStyle = DS.INK; c.fillRect((rx + 19 + q * 6.4) * S, (y + 25 + k * 7.6) * S, 5.2 * S, 3.8 * S); } c.globalAlpha = 1; });
+      this.fit('X ' + w.main + ' · Z ' + w.sub, x + cw / 2, y + 61.6, 7, cw - 8, 'center', 0.9);
+      this.fit('C ' + w.sel + (w.sp !== '—' ? ' · Shift ' + w.sp : ''), x + cw / 2, y + 71, 7, cw - 8, 'center', 0.9);
+      if (s.rec.indexOf(i) >= 0) { this.halo(x + cw - 14, y + 10.6, 8, 0.7); this.ring(x + cw - 14, y + 10.6, 9.6, 0.9, 0.9, i, 0.72); this.text('추천', x + cw - 14, y + 11, 7.5, 'center'); }
+      if (off || bad || riv) this.fit(off ? '지도 밖 바다에서' : riv ? '강에 들어가 쏜다' : '섬 기슭에서 쏜다', rx + 18, y + 50.4, 6.5, 38, 'center', 0.95);
+      this.text(String(i + 1), x + 7, y + 8, 8.5, 'center', 0.6);
     });
-    this.text(DS.touch ? '카드를 누르면 고르고, 한 번 더 누르면 나선다 · B 뒤로' : '방향키 고르기 · X 또는 Enter 정하기 · Z 뒤로', W / 2, 206, 9.5, 'center', 0.9);
+    this.text(DS.touch ? '카드를 누르면 고르고, 한 번 더 누르면 나선다 · B 뒤로' : '방향키 고르기 · X 또는 Enter 정하기 · Z 뒤로', W / 2, 208, 9.5, 'center', 0.9);
     return rects;
   };
 

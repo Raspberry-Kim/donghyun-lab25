@@ -1,4 +1,4 @@
-/* 전장과 전투장비 — 여섯 전장의 지형·성곽·배치와 여섯 전투장비의 제원(게임 값)을 적는다.
+/* 전장과 전투장비 — 열 전장의 지형·성곽·배치와 여덟 전투장비의 제원(게임 값)을 적는다.
    지형은 4칸 격자다. 길·논·숲·비탈·얕은 물·깊은 물·구덩이·잔해가 빠르기와 통행을 바꾼다. */
 (function () {
   'use strict';
@@ -7,7 +7,7 @@
   const T = DS.T = { PLAIN: 0, ROAD: 1, FIELD: 2, WOOD: 3, HILL: 4, SHAL: 5, DEEP: 6, DITCH: 7, RUB: 8, IN: 9, ROCK: 10 };
   DS.TSPD = [1, 1.3, 0.72, 0.6, 0.62, 0.38, 0, 0.12, 0.5, 1, 0];      // 지형별 빠르기 배수 (0은 지나지 못한다)
 
-  /* ───────── 전투장비 여섯 ───────── */
+  /* ───────── 전투장비 여덟 ───────── */
   DS.WEAPONS = [
     { key: 'k9', name: 'K9 자주포', short: 'K9', en: 'K9 Thunder', kind: '곡사', main: '155mm 곡사포', sub: 'K6 12.7mm 기관총', sp: '탄종(고폭 ↔ 확산)', sel: '조준 ↔ 기동',
       keys: [['방향키', '조준점(기동 때는 차체)'], ['X', '155mm'], ['Z', 'K6 기관총'], ['C', '조준 ↔ 기동'], ['Shift', '고폭 ↔ 확산']], bars: [1, 3, 3],
@@ -17,7 +17,7 @@
       note: '적진 한가운데로 몰고 들어간다. 주포는 줄지어 선 적을 꿰뚫고, 궤도는 밟고 지나간다. 성벽과 바위는 넘지 못한다.' },
     { key: 'ddg', name: '대호김종서함', short: 'DDG-997', en: 'ROKS Daeho Kim Jongseo', kind: '함포', main: '5인치 함포', sub: '팰렁스 20mm', sp: '함대지유도탄', sel: '조준 ↔ 조타',
       keys: [['방향키', '조타(조준 때는 조준점)'], ['X', '5인치 함포'], ['Z', '팰렁스'], ['C', '조준 ↔ 조타'], ['Shift', '함대지유도탄']], bars: [1, 3, 3],
-      note: '바다에서는 함포 · 팰렁스 · 유도탄에 충파까지 쓴다. 뭍의 전장에서는 지도 밖 바다에 머문다. 진주성에는 함포와 유도탄이, 봉의산성과 남한산성, 평양성에는 유도탄만 닿는다. 갑곶에서는 염하에 들어가 물을 건너는 배를 막는다.' },
+      note: '바다에서는 함포 · 팰렁스 · 유도탄에 충파까지 쓴다. 조타 상태에서는 표적을 스스로 잡아 화면에 표시한다. 뭍의 전장에서는 지도 밖 바다에 머문다. 진주성에는 함포와 유도탄이, 나머지 뭍의 전장에는 유도탄만 닿는다. 갑곶에서는 염하에 들어가 물을 건너는 배를 막는다.' },
     { key: 'lah', name: 'LAH-1 미르온', short: 'LAH-1', en: 'LAH-1 Miron', kind: '공중', main: '20mm 기관포', sub: '70mm 로켓', sp: '—', sel: '천검',
       keys: [['방향키', '비행(쏘는 동안 기수 고정)'], ['X', '20mm 기관포'], ['Z', '70mm 로켓'], ['C', '천검']], bars: [3, 2, 2],
       note: '성벽도 강도 넘어 어디든 간다. 로켓과 천검은 다 쓰면 다시 채우는 데 시간이 걸린다.' },
@@ -26,37 +26,71 @@
       note: '130mm 로켓 40발을 조준점 둘레에 흩어 쏟아붓는다. 들판에 모인 적에게 맞는다. 239mm 유도탄 12발은 조준점에 곧게 떨어진다. 다 쏘면 다시 싣는 데 오래 걸리고, 가까이 붙은 적은 막지 못한다.' },
     { key: 'bigyeok', name: '비격 KSM-120', short: 'KSM-120', en: 'KSM-120 Bigyeok', kind: '박격', main: '120mm 박격포', sub: 'K6 12.7mm 기관총', sp: '—', sel: '조준 ↔ 기동',
       keys: [['방향키', '조준점(기동 때는 차체)'], ['X', '120mm 박격포'], ['Z', 'K6 기관총'], ['C', '조준 ↔ 기동']], bars: [2, 2, 2],
-      note: '높이 쏘아 올린 포탄이 성벽 바로 앞에도 떨어진다. 폭발이 작아 성벽에 붙은 적을 골라 칠 수 있다. 여덟 발을 쏘면 잠깐 쉰다.' }
+      note: '높이 쏘아 올린 포탄이 성벽 바로 앞에도 떨어진다. 폭발이 작아 성벽에 붙은 적을 골라 칠 수 있다. 여덟 발을 쏘면 잠깐 쉰다.' },
+    { key: 'ffg', name: '평택함', short: 'FFG-833', en: 'ROKS Pyeongtaek', kind: '함포', main: '5인치 함포', sub: '해성 함대함', sp: '해룡 함대지', sel: '조준 ↔ 조타',
+      keys: [['방향키', '조타(조준 때는 조준점)'], ['X', '5인치 함포'], ['Z', '해성 함대함 미사일'], ['C', '조준 ↔ 조타'], ['Shift', '해룡 전술함대지유도탄']], bars: [2, 3, 2],
+      note: '3,600톤급 호위함이다. 대호김종서함보다 작고 빠르며 흘수가 4.2m로 얕아, 좁은 강어귀와 섬 사이 물길, 기슭의 얕은 물까지 들어간다. 5인치 함포는 가까운 적을 스스로 겨누고, 해성 8발은 적 기함 같은 큰 표적을 쫓아가며, 해룡은 적이 가장 빽빽한 곳에 떨어진다. 강이 있는 뭍의 전장에서는 강으로 들어가고, 황산벌과 남한산성에서는 지도 밖 바다에서 해룡을 쏜다. 해궁 함대공 미사일은 쏠 표적이 없어 발사관에 남는다.' },
+    { key: 'chunho', name: 'K30W 천호', short: 'K30W', en: 'K30W Cheonho', kind: '속사', main: '30mm 쌍열 기관포', sub: '부채꼴 탄막', sp: '—', sel: '겨눔 자동 ↔ 수동',
+      keys: [['방향키', '기동'], ['X', '30mm 집중 사격'], ['Z', '부채꼴 탄막'], ['C', '겨눔 자동 ↔ 수동']], bars: [3, 2, 2],
+      note: '하늘을 겨누던 30mm 쌍열 기관포를 눕혀 땅 위의 대군에 쏟아붓는다. 두 포가 합쳐 분당 1,200발, 붉은 예광탄이 두 줄로 뻗는다. 포탑은 적이 가장 많이 선 쪽을 스스로 겨눈다. 바퀴 여덟으로 달려 뭍의 전투장비 가운데 가장 빠르다. 600발을 다 쏘면 다시 싣는 동안 쏘지 못하고, 성벽과 건물은 잘 부수지 못한다.' }
   ];
 
-  /* ───────── 전장 여섯 ───────── (rec: 추천1, rec2: 추천2 — 칠천량은 추천1만 있다) */
+  /* ───────── 전장 열 ───────── (year: 연도, battle: 전투 이름, rec: 추천 전투장비 번호들, mean: 이 전투의 의의 두 줄) */
   DS.STAGES = [
-    { key: 'chunju', name: '봉의산성', sub: '1253년 9월 · 춘주성 전투', foe: '몽골군', unit: '명', rec: 4, rec2: 5, ww: 960, wh: 480, enemy: 12000, enemyGame: true, ally: 600, allyGame: true, cap: 14000,
+    { key: 'chunju', name: '봉의산성', year: '1253년', battle: '제5차 몽골 침입 춘주성 전투', foe: '몽골군', unit: '명', rec: [4, 5], ww: 960, wh: 480, enemy: 12000, enemyGame: true, ally: 600, allyGame: true, cap: 14000,
       keepName: '관아', hqName: '야굴 본진', mix: [0.45, 0.25, 0.3],
+      mean: ['몽골군의 5차 침입 때 식수가 끊긴 뒤에도 끝까지 싸우다', '성 안의 군민이 전멸한 산성 방어전이다.'],
       note: '몽골군이 성을 몇 겹으로 에워싸 목책을 두 겹 세우고 구덩이를 팠다. 성 안의 우물이 마르고, 결사대가 목책을 부수고 나서지만 구덩이에 막힌다.',
       hist: '봉의산성이 함락되었다. 안찰사 박천기의 결사대는 한 사람도 벗어나지 못했다.' },
-    { key: 'jinju', name: '진주성', sub: '1593년 6월 · 제2차 진주성 전투', foe: '일본군', unit: '명', rec: 1, rec2: 4, ww: 960, wh: 480, enemy: 93000, ally: 5800, cap: 36000, siege: 0.34,
+    { key: 'jinju', name: '진주성', year: '1593년', battle: '제2차 진주성 전투', foe: '일본군', unit: '명', rec: [1, 4], ww: 960, wh: 480, enemy: 93000, ally: 5800, cap: 36000, siege: 0.34,
       keepName: '촉석루', hqName: '일본군 본진', mix: [0.6, 0.3, 0.1],
+      mean: ['임진왜란 때 10만에 가까운 일본군의 총공세에 민 · 관 · 군이', '9일 동안 맞서 싸우다 성이 함락된 전투다.'],
       note: '서쪽과 북쪽은 물을 채운 참호가 막아 적은 동쪽으로 몰린다. 동문 밖에 토산을 쌓고 귀갑차로 성벽 밑을 판다. 큰비가 내리면 동쪽 성벽이 허물어진다.',
-      hist: '6월 29일 동문 쪽 성벽이 무너져 진주성이 함락되었다. 김천일 · 최경회 · 고종후는 남강에 몸을 던졌다.' },
-    { key: 'chilcheon', name: '칠천량', sub: '1597년 7월 · 칠천량 해전', foe: '일본 수군', unit: '척', rec: 2, ww: 960, wh: 480, enemy: 600, ally: 150, allyGame: true, cap: 260, sea: true,
-      keepName: '통제사 기함', hqName: '일본 수군 기함', mix: [0.88, 0.12, 0],
+      hist: '동문 쪽 성벽이 무너져 진주성이 함락되었다. 김천일 · 최경회 · 고종후는 남강에 몸을 던졌다.' },
+    { key: 'chilcheon', name: '칠천량', year: '1597년', battle: '칠천량 해전', foe: '일본 수군', unit: '척', rec: [2, 6], ww: 960, wh: 480, enemy: 600, ally: 150, allyGame: true, cap: 260, sea: true, fleet: '조선 수군',
+      keepName: '통제사 기함', keepLost: '통제사의 기함이 가라앉았다', hqName: '일본 수군 기함', mix: [0.88, 0.12, 0], ships: ['seki', 'atake'],
+      mean: ['정유재란 때 조선 수군이 일본 대함대의 기습과 포위에', '궤멸한 해전이다.'],
       note: '칠천도와 거제도 사이 좁은 물목에 닻을 내린 조선 함대로 일본 군선이 사방에서 달라붙는다. 판옥선은 포를 쏘지만 붙잡히면 오래 버티지 못한다.',
       hist: '조선 수군이 거북선 3척과 판옥선 대부분을 잃었다. 경상우수사 배설의 12척만 전장을 벗어났다.' },
-    { key: 'namhan', name: '남한산성', sub: '1637년 1월 · 병자호란', foe: '청군', unit: '명', rec: 4, rec2: 3, ww: 1200, wh: 480, enemy: 120000, ally: 52000, allyGame: true, cap: 38000,
+    { key: 'namhan', name: '남한산성', year: '1637년', battle: '병자호란 남한산성 전투', foe: '청군', unit: '명', rec: [4, 3], ww: 1200, wh: 480, enemy: 120000, ally: 52000, allyGame: true, cap: 38000,
       keepName: '행궁', hqName: '청 태종 본진', mix: [0.5, 0.2, 0.3],
+      mean: ['강화도가 함락된 뒤 고립된 남한산성이 청나라 대군에', '항복하며 병자호란이 끝난 전투다.'],
       note: '청군이 남한산성을 에워싼다. 동남쪽 쌍령에는 경상도 근왕군 4만이 목책을 두르고 진을 쳤다. 화약이 떨어지면 진이 무너진다.',
       hist: '쌍령의 근왕군이 무너졌고 허완과 민영이 전사했다. 남한산성은 끝내 성문을 열었다.' },
-    { key: 'gapgot', name: '강화도', sub: '1637년 1월 22일 · 강화도 갑곶 함락', foe: '청군', unit: '명', rec: 2, rec2: 0, ww: 960, wh: 480, enemy: 30000, ally: 1000, allyGame: true, cap: 9000, strait: true, siege: 2.2,
+    { key: 'gapgot', name: '강화도', year: '1637년', battle: '병자호란 강화도 전투', foe: '청군', unit: '명', rec: [2, 0], ww: 960, wh: 480, enemy: 30000, ally: 1000, allyGame: true, cap: 9000, strait: true, siege: 2.2,
       keepName: '강화유수부', hqName: '도르곤 본진', mix: [0.62, 0.26, 0.12],
+      mean: ['병자호란 끝 무렵 청나라군이 갑곶 나루로 건너와', '왕실의 피난처 강화도가 함락된 전투다.'],
       note: '청군이 통진 나루에서 홍이포를 쏘며 배와 뗏목으로 염하를 건넌다. 조선군의 조총은 화약이 젖어 불을 뿜지 않고, 장신의 전선들은 싸움을 피해 물러난다.',
       hist: '강화부성이 그날 함락되었다. 중군 황선신은 진해루 아래에서 전사했고 김경징과 장신은 달아났다.' },
-    { key: 'pyongyang', name: '평양성', sub: '668년 9월 · 평양성 전투', foe: '나당 연합군', unit: '명', rec: 4, rec2: 1, ww: 960, wh: 480, enemy: 200000, enemyGame: true, ally: 20000, allyGame: true, cap: 40000,
+    { key: 'pyongyang', name: '평양성', year: '668년', battle: '평양성 전투', foe: '나당 연합군', unit: '명', rec: [4, 1], ww: 960, wh: 480, enemy: 200000, enemyGame: true, ally: 20000, allyGame: true, cap: 40000,
       keepName: '왕궁', hqName: '이적 본진', mix: [0.55, 0.25, 0.2],
+      mean: ['나당 연합군의 총공세 끝에 평양성이 함락되어', '고구려 700년 역사가 막을 내린 전투다.'],
       note: '나당 연합군이 대동강과 보통강 사이의 평양성을 한 달 넘게 에워싼다. 연남건은 성문을 닫고 군사를 내보내 싸운다. 군사를 맡은 승려 신성이 성문을 열면 적이 성 안으로 밀려든다.',
-      hist: '평양성이 함락되었다. 승려 신성이 성문을 열었고 보장왕과 연남건이 사로잡혔다.' }
+      hist: '평양성이 함락되었다. 승려 신성이 성문을 열었고 보장왕과 연남건이 사로잡혔다.' },
+    { key: 'wanggeom', name: '왕검성', year: '기원전 108년', battle: '왕검성 전투', foe: '한나라군', unit: '명', rec: [4, 5, 7], ww: 960, wh: 480, enemy: 50000, ally: 9000, allyGame: true, cap: 26000,
+      keepName: '왕궁', hqName: '순체 본진', mix: [0.6, 0.3, 0.1],
+      mean: ['한나라 수륙 5만 대군의 포위 공격에 1년 동안 맞서 싸우다', '고조선이 멸망한, 첫 국가적 대패다.'],
+      note: '한나라군이 왕검성을 에워싼다. 서북쪽에 좌장군 순체의 본진이, 남쪽 강가에 누선장군 양복의 진이 있다. 대신들이 항복하고 우거왕이 죽은 뒤에도 대신 성기가 성을 지킨다. 성기가 죽으면 성문이 열린다.',
+      hist: '왕검성이 함락되어 고조선이 멸망했다. 우거왕은 니계상 참이 보낸 사람에게 죽었고, 끝까지 싸운 대신 성기도 죽임을 당했다.' },
+    { key: 'hwangsan', name: '황산벌', year: '660년', battle: '황산벌 전투', foe: '신라군', unit: '명', rec: [4, 1, 7], ww: 960, wh: 480, enemy: 50000, ally: 5000, cap: 22000, lost: '결사대 전멸.',
+      keepName: '계백 본영', hqName: '김유신 본진', mix: [0.6, 0.2, 0.2],
+      mean: ['계백의 5천 결사대가 신라 · 당 연합군에 맞서 싸우다', '무너져 백제 멸망으로 이어진 전투다.'],
+      note: '계백이 험한 곳에 세 진영을 세우고 신라군 5만을 기다린다. 네 번 싸워 네 번 물리치지만, 반굴과 관창이 쓰러진 뒤 신라군이 한꺼번에 밀려든다.',
+      hist: '계백과 5천 결사대가 전멸했다. 신라군은 사비로 나아갔고 백제가 멸망했다.' },
+    { key: 'baekgang', name: '백강', year: '663년', battle: '백강 전투', foe: '당 수군', unit: '척', rec: [6], ww: 960, wh: 480, enemy: 170, ally: 400, allyGame: true, cap: 170, sea: true, fleet: '백제 · 왜 수군',
+      keepName: '왜 수군 기함', hqName: '당 수군 기함', mix: [0.6, 0.4, 0], ships: ['mongchung', 'nuseon'],
+      mean: ['백제 부흥군과 왜 수군이 백강 어귀에서 당 · 신라 연합군에', '크게 져 백제 부흥 운동이 끝난 전투다.'],
+      note: '좁은 강어귀에 당 수군 170척이 진을 치고 기다린다. 왜선은 수가 많지만 작고 약하다. 물길이 좁아 뱃머리를 돌리지 못한 채 좌우에서 끼여 불탄다.',
+      hist: '왜선 400척이 불탔다. 부여풍은 고구려로 달아났고 백제 부흥 운동이 끝났다.' },
+    { key: 'cheongcheon', name: '청천강', year: '1950년', battle: '청천강 전투', foe: '중공군', unit: '명', rec: [4, 0], ww: 960, wh: 480, enemy: 230000, ally: 40000, allyGame: true, cap: 40000, siege: 1, routHq: 0.5, lost: '전선 붕괴.', allyHat: 'k',
+      keepName: '군우리 지휘소', hqName: '중공군 지휘소', mix: [0.74, 0.26, 0],
+      mean: ['압록강 진격을 눈앞에 두고 중공군 수십만 대군의 인해전술에', '밀려 전선이 무너진 6 · 25 전쟁의 전투다.'],
+      note: '중공군이 밤을 틈타 산줄기를 타고 밀려온다. 동쪽 덕천의 국군 2군단이 먼저 무너지고, 남쪽 고갯길이 막히면 군우리가 에워싸인다.',
+      hist: '덕천의 국군 2군단이 무너져 유엔군의 오른쪽이 뚫렸다. 미 2사단은 군우리 남쪽 고갯길에서 큰 피해를 입고 물러났다.' }
   ];
-  DS.ORDER = [5, 0, 1, 2, 4, 3];      // 화면에 놓는 차례(시대순): 평양성 · 봉의산성 · 진주성 · 칠천량 · 강화도 · 남한산성. 전장 번호(시드 · 지형 · 사건 · 저장)는 그대로 둔다
+  DS.ORDER = [6, 7, 8, 5, 0, 1, 2, 4, 3, 9];      // 화면에 놓는 차례(시대순): 왕검성 · 황산벌 · 백강 · 평양성 · 봉의산성 · 진주성 · 칠천량 · 강화도 · 남한산성 · 청천강. 전장 번호(시드 · 지형 · 사건 · 저장)는 그대로 둔다
+  DS.STAGE_COLS = 5; DS.WEAPON_COLS = 4;      // 전장은 다섯씩 두 줄, 전투장비는 넷씩 두 줄
+  DS.FFG_RIVER = [0, 1, 5, 6, 9];      // 평택함이 강으로 들어가는 전장
 
   /* ───────── 도우미 ───────── */
   function resample(pts, step, closed) {      // 꺾은선을 일정한 간격의 점으로
@@ -184,7 +218,7 @@
   /* 목책 고리 (틈을 남긴다) */
   P.palLoop = function (pts, o) {
     o = o || {}; const q = resample(smooth(pts, true, 2), 13, true), n = q.length, out = [];
-    for (let i = 0; i < n; i++) { if (o.gap && i % o.gap === (o.off || 0)) continue; const a = q[i], b = q[(i + 1) % n]; out.push(this.struct({ kind: 'pal', art: 'pal', side: o.side == null ? 0 : o.side, x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, a: Math.atan2(b[1] - a[1], b[0] - a[0]), len: Math.hypot(b[0] - a[0], b[1] - a[1]) + 1, hp: o.hp || 130, hw: 3.2, v: i % 3 })); }
+    for (let i = 0; i < n; i++) { if (o.gap && i % o.gap === (o.off || 0)) continue; const a = q[i], b = q[(i + 1) % n]; out.push(this.struct({ kind: 'pal', art: o.art || 'pal', side: o.side == null ? 0 : o.side, x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, a: Math.atan2(b[1] - a[1], b[0] - a[0]), len: Math.hypot(b[0] - a[0], b[1] - a[1]) + 1, hp: o.hp || 130, hw: 3.2, v: i % 3 })); }
     return out;
   };
   /* 우뚝 선 건물(본진·누각·토산·막사) */
@@ -225,7 +259,7 @@
     L.blobs = [{ x: cx, y: cy + 178, rx: 190, ry: 26, w: 3 }, { x: cx + 250, y: cy, rx: 30, ry: 130, w: 3 }, { x: cx - 250, y: cy, rx: 30, ry: 130, w: 3 }, { x: cx, y: cy - 150, rx: 150, ry: 14, w: 1 }];
     L.spawn = [{ x0: 940, y0: 150, x1: 958, y1: 400, w: 3 }, { x0: 300, y0: 462, x1: 700, y1: 478, w: 3 }, { x0: 2, y0: 160, x1: 20, y1: 420, w: 2 }];
     for (let i = 0; i < 6; i++) { const a = -0.5 + i * 0.5 + (i > 2 ? 1.6 : 0); L.ents.push({ k: 'cat', side: 0, x: cx + Math.cos(a) * 262, y: cy + Math.sin(a) * 196, hp: 260, r: 6 }); }
-    L.start = { k9: [850, 430, -2.5], k2: [700, 400, PI], lah: [860, 420, PI], ddg: [480, 250, 0], chunmoo: [880, 446, -2.5], bigyeok: [820, 446, -2.5] };
+    L.start = { k9: [850, 430, -2.5], k2: [700, 400, PI], lah: [860, 420, PI], ddg: [480, 250, 0], ffg: [330, 56, 0], chunmoo: [880, 446, -2.5], bigyeok: [820, 446, -2.5] }; L.ffgRiver = true;
     L.sortie = { x: cx, y: cy + 96, gx: cx, gy: 470 };
   };
 
@@ -253,7 +287,7 @@
     L.road([[960, 304], [860, 300], [790, 304], [740, 304]]); L.road([[470, 0], [476, 110], [470, 200]]);
     L.blobs = [{ x: 850, y: 300, rx: 70, ry: 130, w: 5 }, { x: 470, y: 160, rx: 260, ry: 34, w: 3 }, { x: 150, y: 300, rx: 60, ry: 90, w: 2 }];
     L.spawn = [{ x0: 940, y0: 40, x1: 958, y1: 360, w: 5 }, { x0: 200, y0: 2, x1: 800, y1: 18, w: 3 }, { x0: 2, y0: 120, x1: 20, y1: 360, w: 2 }];
-    L.start = { k9: [480, 452, -PI / 2], k2: [760, 304, 0], lah: [480, 446, -PI / 2], ddg: [480, 300, 0], chunmoo: [440, 456, -PI / 2], bigyeok: [520, 456, -PI / 2] };
+    L.start = { k9: [480, 452, -PI / 2], k2: [760, 304, 0], lah: [480, 446, -PI / 2], ddg: [480, 300, 0], ffg: [420, 404, 0], chunmoo: [440, 456, -PI / 2], bigyeok: [520, 456, -PI / 2] }; L.ffgRiver = true;
     L.shipGun = true; L.rainWall = segs.filter(s => s.x > 680 && s.y > 250 && s.y < 350).map(s => s.id);
   };
 
@@ -280,7 +314,7 @@
     let k = 0, tries = 20000; while (k < n - 4 && tries-- > 0) { const a = r() * 6.2832, q = Math.sqrt(r()), x = fx + Math.cos(a) * 200 * q, y = fy + Math.sin(a) * 96 * q; if (L.ter[L.cell(x, y)] === T.DEEP && L.ents.every(e => Math.hypot(e.x - x, e.y - y) > 13)) { L.ents.push({ k: 'panok', side: 1, x: x, y: y, hp: 130, r: 6, a: (r() - 0.5) * 0.5 }); k++; } }
     L.spawn = [{ x0: 930, y0: 140, x1: 956, y1: 380, w: 6 }, { x0: 80, y0: 250, x1: 100, y1: 350, w: 2, late: 2400 }, { x0: 780, y0: 20, x1: 900, y1: 60, w: 2 }];
     L.blobs = [{ x: 800, y: 260, rx: 110, ry: 100, w: 1 }];
-    L.start = { k9: [330, 440, -PI / 2], k2: [330, 424, -PI / 2], lah: [150, 300, 0], ddg: [150, 290, 0], chunmoo: [300, 444, -PI / 2], bigyeok: [360, 440, -PI / 2] };
+    L.start = { k9: [330, 440, -PI / 2], k2: [330, 424, -PI / 2], lah: [150, 300, 0], ddg: [150, 290, 0], ffg: [150, 290, 0], chunmoo: [300, 444, -PI / 2], bigyeok: [360, 440, -PI / 2] };
   };
 
   /* 4. 남한산성 — 산 위의 성, 동남쪽 고개의 두 진 */
@@ -308,7 +342,7 @@
     L.fields(600, 330, 140, 70, 0.1); L.fields(760, 200, 100, 60, -0.06);
     L.blobs = [{ x: cx, y: cy + 196, rx: 240, ry: 30, w: 3 }, { x: cx + 290, y: cy, rx: 34, ry: 150, w: 3 }, { x: cx - 250, y: cy + 40, rx: 26, ry: 130, w: 2 }, { x: cx, y: cy - 196, rx: 230, ry: 26, w: 3 }];
     L.spawn = [{ x0: 100, y0: 2, x1: 700, y1: 18, w: 4 }, { x0: 2, y0: 20, x1: 30, y1: 60, w: 2 }, { x0: 100, y0: 462, x1: 560, y1: 478, w: 3 }];
-    L.start = { k9: [640, 440, -2.4], k2: [600, 380, PI], lah: [640, 420, PI], ddg: [330, 236, 0], chunmoo: [676, 446, -2.4], bigyeok: [610, 446, -2.4] };
+    L.start = { k9: [640, 440, -2.4], k2: [600, 380, PI], lah: [640, 420, PI], ddg: [330, 236, 0], ffg: [330, 236, 0], chunmoo: [676, 446, -2.4], bigyeok: [610, 446, -2.4] };
     L.ssang = { x: 760, y: 288, gx: 1010, gy: 285 };
   };
 
@@ -346,7 +380,7 @@
     L.strait = { piers: [[566, 150, 392, 170], [562, 254, 390, 254], [574, 352, 396, 338]], boats: 44, load: 70 };
     L.blobs = [{ x: 630, y: 250, rx: 56, ry: 170, w: 5 }, { x: 740, y: 300, rx: 90, ry: 110, w: 3 }];
     L.spawn = [{ x0: 940, y0: 150, x1: 958, y1: 420, w: 5 }, { x0: 640, y0: 462, x1: 920, y1: 478, w: 2 }];
-    L.start = { k9: [300, 420, 0], k2: [330, 320, 0], lah: [300, 380, 0], ddg: [484, 330, -PI / 2], chunmoo: [276, 438, 0], bigyeok: [312, 400, 0] };
+    L.start = { k9: [300, 420, 0], k2: [330, 320, 0], lah: [300, 380, 0], ddg: [484, 330, -PI / 2], ffg: [484, 330, -PI / 2], chunmoo: [276, 438, 0], bigyeok: [312, 400, 0] };
     L.flee = { x: 386, y: 400 };      // 김경징의 군사가 달아나는 남쪽 물가
   };
 
@@ -371,8 +405,105 @@
     [[290, 420], [372, 446], [300, 458], [470, 440], [500, 60], [330, 66], [80, 200], [70, 290]].forEach(g => L.deco.push({ art: 'gers', x: g[0], y: g[1], h: 14 }));
     L.blobs = [{ x: cx, y: cy + 152, rx: 196, ry: 28, w: 3 }, { x: cx, y: cy - 150, rx: 196, ry: 26, w: 3 }, { x: cx - 214, y: cy, rx: 28, ry: 118, w: 2 }, { x: cx + 204, y: cy, rx: 26, ry: 112, w: 2 }];
     L.spawn = [{ x0: 190, y0: 2, x1: 700, y1: 18, w: 4 }, { x0: 290, y0: 462, x1: 520, y1: 478, w: 4 }, { x0: 2, y0: 120, x1: 20, y1: 400, w: 2 }];
-    L.start = { k9: [712, 84, 2.6], k2: [660, 120, PI], lah: [700, 100, PI], ddg: [cx, cy, 0], chunmoo: [724, 112, 2.6], bigyeok: [694, 142, 2.6] };
+    L.start = { k9: [712, 84, 2.6], k2: [660, 120, PI], lah: [700, 100, PI], ddg: [cx, cy, 0], ffg: [728, 240, PI / 2], chunmoo: [724, 112, 2.6], bigyeok: [694, 142, 2.6] }; L.ffgRiver = true;
     L.sortie = { x: cx + 6, y: cy + 112, gx: 400, gy: 404 };
+  };
+
+  /* 뭍 한 덩이(바다 전장): 기슭에 빗금을 긋는다 */
+  function land(L, pts, name, lx, ly) {
+    const q = smooth(pts, true, 2), bb = [1e9, 1e9, -1e9, -1e9]; q.forEach(p => { bb[0] = Math.min(bb[0], p[0] - 8); bb[1] = Math.min(bb[1], p[1] - 8); bb[2] = Math.max(bb[2], p[0] + 8); bb[3] = Math.max(bb[3], p[1] + 8); });
+    L.paint(bb[0], bb[1], bb[2], bb[3], (x, y) => inPoly(x, y, q) ? T.PLAIN : -1);
+    L.item(bb, (p, rr) => { p.line(q.concat([q[0]]), { s: true, w: 0.7, a: 0.9 }); const rs = resample(q, 3.4, true); for (let i = 0; i < rs.length; i++) { const a = rs[i], b = rs[(i + 1) % rs.length]; let nx = -(b[1] - a[1]), ny = b[0] - a[0]; const l = Math.hypot(nx, ny) || 1; const sg = inPoly(a[0] + nx / l * 3, a[1] + ny / l * 3, q) ? 1 : -1; tick(p, rr, a[0], a[1], a[0] + nx / l * sg * (2.5 + rr() * 3), a[1] + ny / l * sg * (2.5 + rr() * 3), 0.3, 0.55); } });
+    if (name) L.label(name, lx, ly, 12, 0.7);
+  }
+  const camp8 = (x0, y0, x1, y1, c) => [[x0 + c, y0], [x1 - c, y0], [x1, y0 + c], [x1, y1 - c], [x1 - c, y1], [x0 + c, y1], [x0, y1 - c], [x0, y0 + c]];
+
+  /* 7. 왕검성 — 흙으로 쌓은 성, 남쪽에 강. 서북에 순체, 남쪽 강가에 양복 */
+  BUILD[6] = function (L, r) {
+    const cx = 500, cy = 228;
+    L.river([[-20, 404], [150, 420], [330, 406], [520, 424], [720, 410], [980, 428]], 44);
+    L.hill(500, 28, 230, 28, { inner: 0.1, peaks: 4, den: 1.1 }); L.hill(900, 150, 50, 90, { inner: 0.2, peaks: 2 });
+    const wall = blob(cx, cy, 172, 92, 28, r, 0.16);
+    const segs = L.wallLoop(wall, { hp: 640, post: 5, gates: [{ x: cx + 4, y: cy + 96, name: '남문' }, { x: cx - 6, y: cy - 96, name: '북문', ly: -9 }, { x: cx + 176, y: cy + 4, name: '동문', lx: 16, ly: 0 }, { x: cx - 176, y: cy - 4, name: '서문', lx: -16, ly: 0 }], towers: [{ x: cx + 124, y: cy - 66 }, { x: cx - 126, y: cy - 62 }, { x: cx - 120, y: cy + 66 }] });
+    L.postWalls(segs, 1);
+    const south = segs.filter(s => s.kind === 'gate' && s.name === '남문')[0]; L.openGate = south.id;
+    const keep = L.building({ art: 'wgung', x: cx - 6, y: cy - 8, w: 32, hw: 7, h: 28, hp: 3200, name: '왕궁', keep: true }); L.keep = keep.id;
+    L.houses([[cx - 70, cy - 30], [cx + 62, cy - 42], [cx + 96, cy - 4], [cx - 96, cy + 28], [cx + 78, cy + 42], [cx + 34, cy - 60], [cx - 124, cy - 12], [cx + 130, cy + 22], [cx - 40, cy + 56], [cx - 34, cy - 60]]);
+    L.postBlock(cx - 4, cy + 30, 130, 30, 2600, 0); L.postBlock(cx + 112, cy + 2, 50, 80, 2000, 0); L.postBlock(cx - 114, cy + 4, 50, 76, 1900, 0); L.postBlock(cx - 6, cy - 54, 160, 28, 2100, 0);
+    L.woods(60, 300, 44, 50, 30); L.woods(900, 372, 40, 12, 12); L.woods(70, 60, 40, 40, 24); L.woods(820, 40, 50, 24, 22);
+    L.fields(190, 330, 120, 60, 0.05); L.fields(800, 250, 90, 70, -0.06);
+    L.road([[cx + 4, cy + 104], [508, 360], [500, 392]]); L.road([[cx - 6, cy - 104], [488, 80], [480, -4]]); L.road([[cx - 184, cy - 4], [250, 210], [150, 160], [60, 140], [-4, 136]]); L.road([[cx + 184, cy + 4], [780, 220], [880, 236], [964, 230]]);
+    const hq = L.building({ art: 'tenth', x: 150, y: 96, w: 26, hw: 6, h: 24, hp: 1100, side: 0, name: '순체 본진', hq: true }); L.hq = hq.id;
+    [[110, 76], [196, 104], [128, 120], [330, 60], [640, 62], [860, 200], [90, 230]].forEach(g => L.deco.push({ art: 'gers', x: g[0], y: g[1], h: 14 }));
+    [[440, 372], [500, 380], [566, 370], [612, 384]].forEach(g => L.deco.push({ art: 'gers', x: g[0], y: g[1], h: 14 })); L.label('양복의 진', 530, 356, 8, 0.75);
+    L.blobs = [{ x: cx - 30, y: cy - 150, rx: 220, ry: 24, w: 4 }, { x: cx - 236, y: cy, rx: 28, ry: 112, w: 3 }, { x: cx + 10, y: cy + 136, rx: 196, ry: 20, w: 3 }, { x: cx + 230, y: cy, rx: 26, ry: 110, w: 2 }];
+    L.spawn = [{ x0: 120, y0: 2, x1: 640, y1: 18, w: 4 }, { x0: 2, y0: 100, x1: 20, y1: 360, w: 4 }];
+    L.start = { k9: [868, 300, PI], k2: [806, 272, PI], lah: [840, 290, PI], ddg: [cx, cy, 0], ffg: [200, 416, 0], chunmoo: [890, 330, PI], bigyeok: [838, 318, PI] }; L.ffgRiver = true;
+  };
+
+  /* 8. 황산벌 — 들판 서쪽 험한 곳의 세 진영. 신라군은 동쪽에서 세 길로 온다 */
+  BUILD[7] = function (L, r) {
+    L.hill(150, 70, 150, 60, { inner: 0.25, peaks: 3 }); L.hill(110, 410, 140, 60, { inner: 0.25, peaks: 3 }); L.hill(60, 240, 60, 90, { inner: 0.3, peaks: 2 }); L.hill(330, 186, 30, 16, { inner: 0, peaks: 1, den: 0.6 }); L.hill(330, 296, 30, 16, { inner: 0, peaks: 1, den: 0.6 });
+    L.river([[500, -20], [486, 80], [504, 180], [480, 290], [500, 390], [484, 500]], 14, { allShallow: true }); L.label('황산벌', 640, 120, 13, 0.6);
+    const C = [[300, 120], [262, 240], [300, 360]], W2 = 62, H2 = 40;
+    L.campPal = C.map(c => L.palLoop(camp8(c[0] - W2, c[1] - H2, c[0] + W2, c[1] + H2, 16), { side: 1, hp: 130 }).map(s => s.id));
+    L.camps = C.map((c, i) => ({ x: c[0], y: c[1], tag: 0, name: ['북쪽 진영', '계백 본영', '남쪽 진영'][i] }));
+    const keep = L.building({ art: 'bon', x: 250, y: 238, w: 22, hw: 6, h: 26, hp: 2600, name: '계백 본영', keep: true }); L.keep = keep.id;
+    C.forEach((c, i) => { L.postBlock(c[0] + 36, c[1], 30, 62, 520, 1); L.postBlock(c[0] - (i === 1 ? 4 : 14), c[1] + (i === 1 ? 24 : 0), i === 1 ? 60 : 62, i === 1 ? 22 : 62, i === 1 ? 760 : 1140, 0); if (i === 1) L.postBlock(c[0] - 4, c[1] - 26, 60, 18, 400, 0); });
+    L.label('북쪽 진영', 300, 68, 8, 0.7); L.label('남쪽 진영', 300, 412, 8, 0.7);
+    L.fields(640, 210, 150, 80, 0.04); L.fields(700, 340, 130, 70, -0.05); L.fields(600, 70, 110, 50, 0.06); L.woods(860, 70, 60, 40, 30); L.woods(880, 420, 60, 36, 30); L.woods(420, 440, 40, 24, 16);
+    L.road([[964, 244], [840, 250], [700, 236], [560, 246], [420, 240], [340, 240]]); L.road([[964, 110], [800, 124], [620, 130], [440, 122], [372, 120]]); L.road([[964, 380], [800, 372], [620, 368], [440, 362], [372, 360]]);
+    const hq = L.building({ art: 'tents', x: 850, y: 236, w: 26, hw: 6, h: 24, hp: 1100, side: 0, name: '김유신 본진', hq: true }); L.hq = hq.id;
+    [[812, 212], [890, 220], [826, 268], [884, 262], [760, 110], [770, 386]].forEach(g => L.deco.push({ art: 'gers', x: g[0], y: g[1], h: 14 }));
+    L.blobs = [{ x: 640, y: 124, rx: 80, ry: 40, w: 3 }, { x: 660, y: 242, rx: 80, ry: 44, w: 4 }, { x: 640, y: 366, rx: 80, ry: 40, w: 3 }];
+    L.spawn = [{ x0: 940, y0: 60, x1: 958, y1: 170, w: 3 }, { x0: 940, y0: 190, x1: 958, y1: 300, w: 4 }, { x0: 940, y0: 320, x1: 958, y1: 430, w: 3 }];
+    L.start = { k9: [96, 240, 0], k2: [420, 300, 0], lah: [130, 210, 0], ddg: [262, 240, 0], ffg: [262, 240, 0], chunmoo: [84, 280, 0], bigyeok: [150, 290, 0] };
+  };
+
+  /* 9. 백강 — 좁은 강어귀. 동쪽이 강 위쪽, 서쪽이 바다다. 기슭은 얕다 */
+  BUILD[8] = function (L, r) {
+    L.ter.fill(T.DEEP);
+    land(L, [[-20, -20], [980, -20], [980, 150], [900, 162], [800, 150], [690, 134], [580, 142], [470, 122], [350, 110], [230, 84], [110, 70], [-20, 58]], '', 0, 0);
+    land(L, [[-20, 500], [-20, 420], [110, 404], [230, 388], [350, 372], [470, 368], [580, 350], [690, 356], [800, 340], [900, 330], [980, 338], [980, 500]], '', 0, 0);
+    land(L, [[500, 236], [540, 228], [600, 232], [640, 242], [600, 252], [540, 250]], '', 0, 0);
+    // 기슭의 얕은 물: 뭍에서 세 칸 안쪽
+    const gw = L.gw, gh = L.gh, sh = [];
+    for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) { if (L.ter[j * gw + i] !== T.DEEP) continue; let near = false; for (let b = -3; b <= 3 && !near; b++) for (let a = -3; a <= 3; a++) { const x = i + a, y = j + b; if (x < 0 || y < 0 || x >= gw || y >= gh) continue; if (L.ter[y * gw + x] === T.PLAIN && a * a + b * b <= 10) { near = true; break; } } if (near) sh.push(j * gw + i); }
+    sh.forEach(c => { L.ter[c] = T.SHAL; });
+    L.hill(480, 40, 330, 34, { inner: 0.15, peaks: 4 }); L.hill(520, 446, 330, 30, { inner: 0.1, peaks: 4 }); L.woods(160, 30, 70, 16, 24); L.woods(820, 440, 70, 18, 24); L.woods(780, 80, 60, 20, 20);
+    L.item([0, 0, 960, 480], (p, rr) => { for (let i = 0; i < 1500; i++) { const x = rr() * 960, y = rr() * 480, t = L.ter[L.cell(x, y)]; if (t === T.SHAL) { tick(p, rr, x - 1.2, y, x + 1.2, y + 0.2, 0.26, 0.34); continue; } if (t !== T.DEEP) continue; const l = 2 + rr() * 4; tick(p, rr, x - l, y, x, y - 0.8, 0.28, 0.42); tick(p, rr, x, y - 0.8, x + l, y, 0.28, 0.42); } });
+    L.label('백강', 700, 286, 11, 0.5); L.label('바다', 60, 240, 10, 0.45); L.label('모래톱', 570, 262, 7, 0.6);
+    // 왜 수군: 대오를 갖추지 못한 채 강어귀로 밀려든다
+    const n = DS.STAGES[8].ally, fx = 300, fy = 240;
+    L.ents.push({ k: 'waeflag', side: 1, x: fx, y: fy, hp: 420, r: 9, keep: true, a: 0 });
+    let k = 0, tries = 60000; while (k < n - 1 && tries-- > 0) { const a = r() * 6.2832, q = Math.sqrt(r()), x = fx + 20 + Math.cos(a) * 250 * q, y = fy + Math.sin(a) * 118 * q; if (x < 8 || L.ter[L.cell(x, y)] !== T.DEEP || (x < 262 && Math.abs(y - 236) < 13)) continue; let ok = true; for (let e = L.ents.length - 1; e >= 0; e--) { const o = L.ents[e]; if (Math.abs(o.x - x) < 10.5 && Math.abs(o.y - y) < 10.5 && Math.hypot(o.x - x, o.y - y) < 10.5) { ok = false; break; } } if (ok) { L.ents.push({ k: 'wae', side: 1, x: x, y: y, hp: 50, r: 4.5, a: (r() - 0.5) * 0.9 }); k++; } }
+    L.spawn = [{ x0: 930, y0: 190, x1: 956, y1: 310, w: 1 }];
+    L.blobs = [{ x: 800, y: 246, rx: 110, ry: 56, w: 5 }, { x: 640, y: 176, rx: 70, ry: 14, w: 2 }, { x: 640, y: 320, rx: 70, ry: 14, w: 2 }];
+    L.hqAt = [890, 248];
+    L.start = { k9: [200, 446, -PI / 2], k2: [240, 440, -PI / 2], lah: [90, 250, 0], ddg: [80, 236, 0], ffg: [80, 236, 0], chunmoo: [170, 452, -PI / 2], bigyeok: [270, 436, -PI / 2] };
+  };
+
+  /* 10. 청천강 — 북쪽에 강, 둘레는 산줄기. 가운데가 군우리, 동쪽이 덕천, 남쪽이 순천으로 가는 고갯길 */
+  BUILD[9] = function (L, r) {
+    const rv = [[-20, 150], [120, 138], [260, 112], [400, 122], [540, 96], [700, 104], [840, 70], [980, 58]];
+    L.river(rv, 34, { shallow: 7 }); L.label('청천강', 250, 96, 10, 0.6);
+    [[190, 124], [470, 108], [770, 86]].forEach(f => L.paint(f[0] - 16, f[1] - 26, f[0] + 16, f[1] + 26, (x, y, cur) => cur === T.DEEP && Math.abs(x - f[0]) < 13 ? T.SHAL : -1));      // 여울
+    L.hill(200, 34, 190, 30, { inner: 0.1, peaks: 4, den: 1.2 }); L.hill(640, 30, 200, 26, { inner: 0.1, peaks: 4, den: 1.2 }); L.hill(906, 250, 60, 150, { inner: 0.35, peaks: 4 }); L.hill(60, 330, 70, 120, { inner: 0.3, peaks: 3 });
+    L.hill(290, 440, 90, 36, { inner: 0.1, peaks: 2 }); L.hill(560, 442, 90, 36, { inner: 0.1, peaks: 2 }); L.label('고갯길', 426, 452, 8, 0.7);
+    const kx = 410, ky = 300;
+    const keep = L.building({ art: 'cp', x: kx, y: ky, w: 24, hw: 6, h: 24, hp: 3000, name: '군우리 지휘소', keep: true }); L.keep = keep.id;
+    L.palLoop(camp8(kx - 44, ky - 30, kx + 44, ky + 30, 14), { side: 1, hp: 150, art: 'sbag', gap: 9, off: 4 });
+    L.houses([[kx - 70, ky - 44], [kx + 74, ky - 40], [kx + 96, ky + 8], [kx - 92, ky + 14], [kx + 60, ky + 52], [kx - 54, ky + 54]]);
+    L.postBlock(400, 176, 440, 30, 13000, 1); L.postBlock(kx, ky - 62, 220, 36, 7000, 1); L.postBlock(150, 232, 100, 80, 6000, 1); L.postBlock(kx, ky + 60, 150, 26, 2000, 1);
+    L.postBlock(770, 236, 110, 150, 12000, 1, 2); L.label('덕천', 770, 150, 11, 0.7); L.label('국군 2군단', 770, 324, 8, 0.75); L.label('군우리', kx, ky + 86, 10, 0.6);
+    L.camps = [{ x: 770, y: 236, tag: 2, name: '덕천' }, { x: kx, y: ky, tag: 0, name: '군우리' }]; L.campPal = [[], []];
+    L.road([[kx, ky + 34], [424, 400], [430, 440], [426, 484]]); L.road([[kx + 50, ky - 4], [560, 280], [690, 244]]); L.road([[kx - 50, ky - 4], [280, 270], [200, 240]]); L.road([[kx, ky - 34], [430, 200], [470, 126]]);
+    L.woods(640, 380, 70, 36, 34); L.woods(180, 400, 50, 30, 22); L.woods(860, 440, 60, 26, 22); L.fields(610, 320, 90, 50, 0.05); L.fields(250, 330, 90, 50, -0.04);
+    const hq = L.building({ art: 'cpc', x: 640, y: 50, w: 24, hw: 6, h: 24, hp: 1100, side: 0, name: '중공군 지휘소', hq: true }); L.hq = hq.id;
+    L.blobs = [{ x: 400, y: 62, rx: 330, ry: 22, w: 4 }, { x: 920, y: 240, rx: 26, ry: 150, w: 4 }, { x: 30, y: 230, rx: 20, ry: 60, w: 1 }];
+    L.spawn = [{ x0: 60, y0: 2, x1: 900, y1: 14, w: 4 }, { x0: 942, y0: 90, x1: 958, y1: 420, w: 5 }, { x0: 320, y0: 464, x1: 540, y1: 478, w: 3, late: 5400 }];
+    L.start = { k9: [236, 316, -PI / 2], k2: [480, 336, -PI / 2], lah: [400, 350, -PI / 2], ddg: [kx, ky, 0], ffg: [400, 120, 0], chunmoo: [214, 346, -PI / 2], bigyeok: [264, 300, -PI / 2] }; L.ffgRiver = true;
+    L.flee = { x: 760, y: 470 };
   };
 
   DS.buildLevel = function (si, seed, scale) { return new Level(si, seed, scale); };
