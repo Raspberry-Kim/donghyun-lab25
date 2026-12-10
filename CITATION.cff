@@ -3,7 +3,7 @@ message: "If you use this software, please cite it using the metadata below."
 title: "Donghyunret (동현맅): a single-player pencil-sketch battle laboratory in which the player enters ten lost historical Korean battlefields with a modern weapon, with the enemy scale, the seed and the paper colour set through the esoteric language Donghyun-lang"
 type: software
 doi: "10.5281/zenodo.24963484"
-version: "1.32"
+version: "1.34"
 date-released: "2026-12-10"
 authors:
   - family-names: Kim
@@ -12,50 +12,54 @@ authors:
     affiliation: "Inha University College of Medicine"
 license: MIT
 abstract: >-
-  Donghyunret is a browser-based, noncommercial toy. The player first picks
-  one of ten battlefields that were lost in history, in order of time -
-  Wanggeom fortress (108 BC), Hwangsanbeol (660), the Baekgang estuary
-  (663), Pyongyang fortress (668), Bonguisanseong in Chuncheon (the Chunju
-  fortress of the chronicles, 1253), Jinju fortress (1593),
-  Chilcheollyang (1597), Ganghwa island (the fall of Gapgot, 1637),
-  Namhansanseong (1637) and the Chongchon river (1950) - and then one of
-  eight present-day weapons: the
-  K9 self-propelled howitzer, the K2 tank, the destroyer ROKS Daeho Kim
-  Jongseo, the LAH-1 light armed helicopter, the K239 Chunmoo multiple
-  rocket launcher, the KSM-120 Bigyeok self-propelled mortar, the
-  shallow-draught frigate ROKS Pyeongtaek (FFG-833), which enters river
-  mouths and narrow channels, or the K30W Cheonho wheeled anti-aircraft
-  gun, whose twin 30 mm cannon are levelled at ground troops and whose
-  turret picks its own line of fire. Each weapon has its own
-  controls. The allied garrison behaves as weakly as the records describe
-  and falls within minutes if left alone; the player's modern weapon has to account
-  for most of the invading force. Every soldier is drawn individually
-  with a simplified hat and weapon; blood and the tracers of the K30W are
-  drawn in red pencil. Terrain,
-  walls, palisades and blast damage are computed on a grid of 4-unit
-  cells, soldiers follow a distance field toward gates and breaches, and
-  walls and landmark buildings are redrawn in four stages of ruin as their
-  strength falls. The player's own fire also harms allies and walls. A
-  weapon that does not suit the field (a destroyer at an inland fortress)
-  does only what it can from off the map. The enemy scale (10-100 %), the
-  seed (1-9999) and the paper colour are chosen through a program written
-  in the esoteric programming language Donghyun-lang; the same seed and
-  the same input give the same battle. Input is keyboard, an on-screen
-  directional pad with buttons, and gamepad, with fullscreen. The battle
-  conditions can be saved to three browser slots or to a .dhsave file.
-  Troop numbers follow chronicles and reference works where available and
-  are marked as game values otherwise; blast radii, firing intervals and
-  ammunition counts are game values. The only image file is the title on
-  the sortie screen, handwritten by the author; every wall, tower, ship,
-  weapon, explosion and the paper grain is drawn by code as
-  wobbly graphite strokes, using the pencil engine of Donghyuns. Holding
-  all ten battlefields is celebrated with falling petals and a short
-  fanfare synthesised in the browser from the trio melody of Elgar's Pomp
-  and Circumstance March No. 1 (1901, public domain); no recording is
-  used. No graphics, sound, text, data or code of any other game is used.
-  The MIT license applies to the Donghyunret code and documentation; the
-  page fonts are under the SIL Open Font License. See LICENSE and
-  CREDITS.md.
+  Donghyunret is a browser-based, non-commercial toy. The player first
+  chooses one of ten battlefields that were lost in history, in
+  chronological order – Wanggeom fortress (108 BC), Hwangsanbeol (660), the
+  Baekgang estuary (663), Pyongyang fortress (668), Bonguisanseong in
+  Chuncheon (the Chunju fortress of the chronicles, 1253), Jinju fortress
+  (1593), Chilcheollyang (1597), Ganghwa island (the fall of Gapgot, 1637),
+  Namhansanseong (1637) and the Chongchon river (1950) – and then one of
+  eight present-day weapons: the K9 self-propelled howitzer, the most widely
+  exported of its kind, known for its long reach and rapid bursts of fire;
+  the K2 tank, whose autoloaded 120 mm gun and adjustable suspension suit
+  hilly country; the Aegis destroyer ROKS Daeho Kim Jongseo, which carries
+  its guided missiles in vertical launch cells; the LAH-1 light armed
+  helicopter, armed with a 20 mm cannon, rockets and the fire-and-forget
+  Cheongeom missile; the K239 Chunmoo multiple rocket launcher, whose
+  interchangeable pods hold unguided rockets for an area and guided rockets
+  for a point; the KSM-120 Bigyeok self-propelled mortar, whose automated
+  120 mm mortar turns through a full circle; the shallow-draught frigate
+  ROKS Pyeongtaek (FFG-833), which enters river mouths and narrow channels;
+  and the K30W Cheonho wheeled anti-aircraft gun, whose twin 30 mm cannon
+  are levelled at ground troops and whose turret picks its own line of fire.
+  Each weapon has its own controls. The allied garrison behaves as weakly as
+  the records describe and falls within minutes if left alone; the player's
+  modern weapon has to account for most of the invading force. Every soldier
+  is drawn individually with a simplified hat and weapon; blood and the
+  tracers of the K30W are drawn in red pencil. Terrain, walls, palisades and
+  blast damage are computed on a grid of 4-unit cells, soldiers follow a
+  distance field towards gates and breaches, and walls and landmark
+  buildings are redrawn in four stages of ruin as their strength falls. The
+  player's own fire also harms allies and walls. A weapon that does not suit
+  the field (a destroyer at an inland fortress) does only what it can from
+  off the map. The enemy scale (10–100%), the seed (1–9999) and the paper
+  colour are chosen through a program written in the esoteric programming
+  language Donghyun-lang; the same seed and the same input give the same
+  battle. Input is by keyboard, by an on-screen directional pad with
+  buttons, or by gamepad, and there is a full-screen mode. The battle
+  conditions can be saved to three browser slots or to a .dhsave file. Troop
+  numbers follow chronicles and reference works where available and are
+  marked as game values otherwise; blast radii, firing intervals and
+  ammunition counts are game values. The only image file is the title on the
+  sortie screen, handwritten by the author; every wall, tower, ship, weapon,
+  explosion and the paper grain is drawn by code as wobbly graphite strokes,
+  using the pencil engine of Donghyuns. Holding all ten battlefields is
+  celebrated with falling petals and a short fanfare synthesised in the
+  browser from the trio melody of Elgar's Pomp and Circumstance March No. 1
+  (1901, public domain); no recording is used. No graphics, sound, text,
+  data or code of any other game is used. The code and documentation of
+  Donghyunret are under the MIT licence; the page fonts are under the SIL
+  Open Font License. See LICENSE and CREDITS.md.
 keywords:
   - real-time tactics game
   - Korean history
